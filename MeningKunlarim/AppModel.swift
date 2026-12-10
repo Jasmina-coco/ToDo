@@ -9,8 +9,17 @@ final class AppModel {
     var selectedDay: Date = Calendar.uz.startOfDay(for: .now)
     var shownMonth: Date = .now
     private(set) var revision = 0
-    /// Called after any data change (notifications, Dock badge).
+    /// True when macOS blocks our reminders; the sidebar then shows how to turn them on.
+    var remindersBlocked = false
+    /// Called after any data change (Dock badge).
     var onChange: (() -> Void)?
+    /// Called after a task is added or edited (reminder scheduling).
+    var onTaskSaved: ((TaskItem) -> Void)?
+    /// Called just before a task is deleted, with its id.
+    var onTaskDeleted: ((UUID) -> Void)?
+
+    /// Re-render date-relative labels ("Bugun") and refresh the badge, e.g. at midnight.
+    func dayChanged() { changed() }
 
     init(store: TaskStore) { self.store = store }
 
@@ -62,12 +71,12 @@ final class AppModel {
              repeatRule: RepeatRule, reminder: ReminderOption) -> TaskItem? {
         let t = store.add(title: title, day: day, minutes: minutes, isImportant: isImportant,
                           repeatRule: repeatRule, reminder: reminder)
-        if t != nil { changed() }
+        if let t { onTaskSaved?(t); changed() }
         return t
     }
 
-    func update(_ t: TaskItem) { store.update(t); changed() }
+    func update(_ t: TaskItem) { store.update(t); onTaskSaved?(t); changed() }
     func toggle(_ t: TaskItem, on day: Date) { store.toggle(t, on: day); changed() }
-    func delete(_ t: TaskItem) { store.delete(t); changed() }
+    func delete(_ t: TaskItem) { onTaskDeleted?(t.id); store.delete(t); changed() }
     func setNote(_ text: String, for day: Date) { store.setNote(text, for: day) }
 }

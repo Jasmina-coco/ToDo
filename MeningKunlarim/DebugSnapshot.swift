@@ -41,6 +41,7 @@ enum DebugSnapshot {
     @MainActor
     static func render(to path: String) {
         let model = demoModel()
+        model.remindersBlocked = CommandLine.arguments.contains("--blocked")
         let view = RootView().environment(model).frame(width: 1280, height: 820)
         let renderer = ImageRenderer(content: view)
         renderer.scale = 1

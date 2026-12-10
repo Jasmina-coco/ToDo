@@ -47,6 +47,22 @@ struct SidebarView: View {
 
             Spacer(minLength: 0)
 
+            if model.remindersBlocked {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Eslatmalar o'chiq", systemImage: "bell.slash")
+                        .font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.importantText)
+                    Text("Vazifa vaqti kelganda xabar chiqishi uchun Mac sozlamalarida ruxsat bering.")
+                        .font(.system(size: 12)).foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("Sozlamalarni ochish") { NSWorkspace.shared.open(NotificationService.settingsURL) }
+                        .buttonStyle(.plain)
+                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.primary)
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Theme.importantBg.opacity(0.6)))
+            }
+
             Label("Ma'lumotlar faqat shu Mac'da saqlanadi", systemImage: "lock")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.muted)
