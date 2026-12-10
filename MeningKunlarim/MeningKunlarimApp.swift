@@ -18,7 +18,12 @@ struct MeningKunlarimApp: App {
             fatalError("Ma'lumotlar bazasini ochib bo'lmadi: \(error)")
         }
         self.container = container
-        _model = State(initialValue: AppModel(store: TaskStore(context: container.mainContext)))
+        var model = AppModel(store: TaskStore(context: container.mainContext))
+        #if DEBUG
+        // `--demo`: in-memory demo data, never touches the real store.
+        if CommandLine.arguments.contains("--demo") { model = DebugSnapshot.demoModel() }
+        #endif
+        _model = State(initialValue: model)
     }
 
     var body: some Scene {

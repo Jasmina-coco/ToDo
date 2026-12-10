@@ -19,10 +19,13 @@ struct DayView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            Text(CalendarGrid.dayTitle(model.selectedDay))
-                .font(.system(size: 32, weight: .bold))
-                .foregroundStyle(Theme.ink)
-            Spacer()
+            DayHeader()
+            AddTaskField { title in
+                model.add(title: title, day: model.selectedDay, minutes: nil, isImportant: false,
+                          repeatRule: .none, reminder: .atTime)
+            }
+            TaskListView()
+            Spacer(minLength: 0)
         }
         .padding(.horizontal, 40)
         .padding(.top, 44)
