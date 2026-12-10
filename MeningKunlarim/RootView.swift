@@ -16,15 +16,17 @@ struct RootView: View {
 /// Right-hand side: the selected day. Filled in by the Day/ and Notebook/ views.
 struct DayView: View {
     @Environment(AppModel.self) private var model
+    @State private var settings: SettingsTarget?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             DayHeader()
-            AddTaskField { title in
-                model.add(title: title, day: model.selectedDay, minutes: nil, isImportant: false,
-                          repeatRule: .none, reminder: .atTime)
-            }
-            TaskListView()
+            AddTaskField { title in settings = .new(title) }
+                .popover(item: $settings, arrowEdge: .bottom) { target in
+                    TaskSettingsPopover(target: target, baseDay: model.selectedDay) { settings = nil }
+                        .environment(model)
+                }
+            TaskListView(onEdit: { settings = .edit($0) })
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 40)

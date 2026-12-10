@@ -30,6 +30,7 @@ struct MeningKunlarimApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                .preferredColorScheme(.light)
                 .modelContainer(container)
         }
         .windowStyle(.hiddenTitleBar)
