@@ -17,7 +17,7 @@ public enum Mood: Sendable, Equatable {
 }
 
 public func uchqunMessage(_ s: DayStats) -> String {
-    if s.total == 0 { return "Bugun bo'sh kun" }
+    if s.total == 0 { return "Bo'sh kun" }
     if s.done == 0 { return "Nimadan boshlaymiz?" }
     if s.done == s.total { return "Kun yopildi. Zo'r!" }
     return s.fraction < 0.5 ? "Yaxshi boshlanish" : "Ozgina qoldi"

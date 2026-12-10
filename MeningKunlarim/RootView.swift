@@ -27,7 +27,7 @@ struct DayView: View {
                         .environment(model)
                 }
             TaskListView(onEdit: { settings = .edit($0) })
-            Spacer(minLength: 0)
+            NotebookView(day: model.selectedDay)
         }
         .padding(.horizontal, 40)
         .padding(.top, 44)

@@ -5,7 +5,7 @@ import Testing
 @MainActor
 struct DayStatsTests {
     @Test func messages() {
-        #expect(uchqunMessage(DayStats(done: 0, total: 0)) == "Bugun bo'sh kun")
+        #expect(uchqunMessage(DayStats(done: 0, total: 0)) == "Bo'sh kun")
         #expect(uchqunMessage(DayStats(done: 0, total: 5)) == "Nimadan boshlaymiz?")
         #expect(uchqunMessage(DayStats(done: 1, total: 5)) == "Yaxshi boshlanish")
         #expect(uchqunMessage(DayStats(done: 3, total: 5)) == "Ozgina qoldi")
