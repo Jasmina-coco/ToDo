@@ -19,6 +19,18 @@ struct TaskStoreTests {
         #expect(store.tasks(on: day(2026, 12, 10)).count == 1)
     }
 
+    @Test func doneOneOffNeedsNoReminderButRepeatingDoes() {
+        let once = add("Dori", day(2026, 12, 10), minutes: 480)!
+        let daily = add("Mashq", day(2026, 12, 10), minutes: 450, rule: .daily)!
+        #expect(store.needsReminder(once))
+        store.toggle(once, on: day(2026, 12, 10))
+        #expect(!store.needsReminder(once))
+        store.toggle(once, on: day(2026, 12, 10))
+        #expect(store.needsReminder(once))
+        store.toggle(daily, on: day(2026, 12, 10))
+        #expect(store.needsReminder(daily))
+    }
+
     @Test func dayIsNormalisedToStartOfDay() {
         let t = add("Mashq", day(2026, 12, 10, 15, 40))!
         #expect(t.day == day(2026, 12, 10))

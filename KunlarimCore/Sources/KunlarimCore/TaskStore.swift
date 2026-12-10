@@ -80,6 +80,11 @@ public final class TaskStore {
         completion(task, on: date) != nil
     }
 
+    /// A one-off task already ticked off needs no reminder; repeating ones keep theirs.
+    public func needsReminder(_ task: TaskItem) -> Bool {
+        task.repeatRule != .none || !isDone(task, on: task.day)
+    }
+
     public func toggle(_ task: TaskItem, on date: Date) {
         if let c = completion(task, on: date) {
             context.delete(c)

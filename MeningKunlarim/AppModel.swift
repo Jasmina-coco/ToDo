@@ -76,7 +76,7 @@ final class AppModel {
     }
 
     func update(_ t: TaskItem) { store.update(t); onTaskSaved?(t); changed() }
-    func toggle(_ t: TaskItem, on day: Date) { store.toggle(t, on: day); changed() }
+    func toggle(_ t: TaskItem, on day: Date) { store.toggle(t, on: day); onTaskSaved?(t); changed() }
     func delete(_ t: TaskItem) { onTaskDeleted?(t.id); store.delete(t); changed() }
     func setNote(_ text: String, for day: Date) { store.setNote(text, for: day) }
 }

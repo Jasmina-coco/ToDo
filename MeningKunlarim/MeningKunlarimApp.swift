@@ -34,7 +34,9 @@ struct MeningKunlarimApp: App {
         model.onChange = refreshBadge
         if notifications {
             let service = NotificationService.shared
-            model.onTaskSaved = { service.sync($0) }
+            model.onTaskSaved = { t in
+                if model.store.needsReminder(t) { service.sync(t) } else { service.remove(id: t.id) }
+            }
             model.onTaskDeleted = { service.remove(id: $0) }
         }
         NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { _ in
@@ -64,7 +66,7 @@ struct MeningKunlarimApp: App {
         DockBadge.update(count: model.store.remainingToday())
         guard model.onTaskSaved != nil else { return }  // demo mode
         model.remindersBlocked = !(await NotificationService.shared.requestAuthorization())
-        NotificationService.shared.resyncAll(model.store.allTasks())
+        NotificationService.shared.resyncAll(model.store.allTasks().filter(model.store.needsReminder))
         #if DEBUG
         // `--test-reminder`: schedule one real notification 1 minute ahead for an
         // in-memory task. Checks the notification path without touching real data.
