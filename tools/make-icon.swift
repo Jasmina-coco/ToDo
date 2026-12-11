@@ -1,5 +1,5 @@
 // Generates the app icon set: violet→pink rounded square with a white check.
-// Run: swift tools/make-icon.swift MeningKunlarim/Assets.xcassets/AppIcon.appiconset
+// Run: swift tools/make-icon.swift ToDo/Assets.xcassets/AppIcon.appiconset
 import AppKit
 import Foundation
 

@@ -1,5 +1,6 @@
 .superpowers/
 build/
+build.noindex/
 DerivedData/
 .build/
 xcuserdata/
