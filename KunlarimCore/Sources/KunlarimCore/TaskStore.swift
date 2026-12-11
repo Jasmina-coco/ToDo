@@ -23,11 +23,14 @@ public final class TaskStore {
 
     @discardableResult
     public func add(title: String, day: Date, minutes: Int?, isImportant: Bool,
-                    repeatRule: RepeatRule, reminder: ReminderOption) -> TaskItem? {
+                    repeatRule: RepeatRule, reminder: ReminderOption, icon: String? = nil,
+                    color: TaskColor = .violet, duration: Int? = nil) -> TaskItem? {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
         let task = TaskItem(title: trimmed, day: day, minutes: minutes, isImportant: isImportant,
-                            repeatRule: repeatRule, reminder: reminder, calendar: calendar)
+                            repeatRule: repeatRule, reminder: reminder,
+                            icon: icon ?? IconGuess.icon(for: trimmed), color: color,
+                            duration: duration, calendar: calendar)
         context.insert(task)
         save()
         return task

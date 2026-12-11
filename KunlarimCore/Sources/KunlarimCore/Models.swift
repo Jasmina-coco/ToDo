@@ -4,6 +4,8 @@ import SwiftData
 public enum RepeatRule: String, Codable, CaseIterable, Sendable { case none, daily, weekly }
 public enum ReminderOption: String, Codable, CaseIterable, Sendable { case atTime, tenMinutesBefore, off }
 public enum DayMark: Sendable, Equatable { case pending, allDone }
+/// Soft colour behind a task's icon on the timeline.
+public enum TaskColor: String, Codable, CaseIterable, Sendable { case violet, pink, green, amber, blue, rose }
 
 @Model
 public final class TaskItem {
@@ -17,6 +19,16 @@ public final class TaskItem {
     var repeatRuleRaw: String
     var reminderRaw: String
     public var createdAt: Date
+    /// Emoji shown in the task's circle. Defaults let older saved tasks open unchanged.
+    public var icon: String = "✨"
+    var colorRaw: String = TaskColor.violet.rawValue
+    /// Length in minutes, nil = just a moment in time.
+    public var duration: Int? = nil
+
+    public var color: TaskColor {
+        get { TaskColor(rawValue: colorRaw) ?? .violet }
+        set { colorRaw = newValue.rawValue }
+    }
 
     public var repeatRule: RepeatRule {
         get { RepeatRule(rawValue: repeatRuleRaw) ?? .none }
@@ -28,7 +40,8 @@ public final class TaskItem {
     }
 
     public init(title: String, day: Date, minutes: Int?, isImportant: Bool,
-                repeatRule: RepeatRule, reminder: ReminderOption, calendar: Calendar = .uz) {
+                repeatRule: RepeatRule, reminder: ReminderOption, icon: String = "✨",
+                color: TaskColor = .violet, duration: Int? = nil, calendar: Calendar = .uz) {
         self.id = UUID()
         self.title = title
         self.day = calendar.startOfDay(for: day)
@@ -37,6 +50,9 @@ public final class TaskItem {
         self.repeatRuleRaw = repeatRule.rawValue
         self.reminderRaw = reminder.rawValue
         self.createdAt = Date()
+        self.icon = icon
+        self.colorRaw = color.rawValue
+        self.duration = duration
     }
 
     public func occurs(on date: Date, calendar: Calendar = .uz) -> Bool {
