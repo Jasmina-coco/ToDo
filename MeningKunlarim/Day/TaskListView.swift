@@ -61,8 +61,14 @@ struct TaskRow: View {
                 .frame(width: 22, height: 22)
                 .contentShape(Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .help(done ? L("Bajarilmagan deb belgilash") : L("Bajarildi deb belgilash"))
+
+            Text(task.icon)
+                .font(.system(size: 15))
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(task.color.fill))
+                .opacity(done ? 0.5 : 1)
 
             if editing {
                 TextField("", text: $draft)

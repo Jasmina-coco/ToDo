@@ -26,7 +26,7 @@ struct SidebarView: View {
                         .background(Circle().fill(.white))
                         .overlay(Circle().strokeBorder(Theme.line))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .help(L("Sozlamalar"))
                 .keyboardShortcut(",", modifiers: .command)
             }
@@ -40,7 +40,7 @@ struct SidebarView: View {
                     .frame(maxWidth: .infinity, minHeight: 38)
                     .background(RoundedRectangle(cornerRadius: 10).fill(Theme.softViolet))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .keyboardShortcut("t", modifiers: .command)
 
             HStack(spacing: 16) {
@@ -89,7 +89,7 @@ struct SidebarView: View {
                 .font(.system(size: 12)).foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
             Button(L("Sozlamalarni ochish")) { NSWorkspace.shared.open(NotificationService.settingsURL) }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.primary)
         }
         .padding(14)

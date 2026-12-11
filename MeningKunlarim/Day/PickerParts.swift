@@ -51,7 +51,7 @@ struct MiniMonthPicker: View {
                 .overlay(RoundedRectangle(cornerRadius: 7)
                     .strokeBorder(today && !selected ? Theme.primary : .clear, lineWidth: 1.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 
     private func arrow(_ icon: String, _ action: @escaping () -> Void) -> some View {
@@ -60,7 +60,7 @@ struct MiniMonthPicker: View {
                 .frame(width: 24, height: 22)
                 .background(Circle().fill(Theme.chipBg))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 
     private func shift(_ delta: Int) {
@@ -111,7 +111,7 @@ struct TimeStepper: View {
                 .background(Circle().fill(.white))
                 .overlay(Circle().strokeBorder(Theme.primary.opacity(0.25)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .buttonRepeatBehavior(.enabled)  // hold to scroll through numbers
     }
 }

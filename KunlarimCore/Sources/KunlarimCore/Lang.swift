@@ -79,6 +79,8 @@ enum Strings {
         ("Ma'lumotlar faqat shu Mac'da saqlanadi", "Данные хранятся только на этом Mac", "Your data stays on this Mac"),
         // Task settings popover
         ("Vazifa sozlamalari", "Параметры задачи", "Task settings"),
+        ("Yangi vazifa", "Новая задача", "New task"),
+        ("Vaqti keldi!", "Время пришло!", "It's time!"),
         ("Vazifani tahrirlash", "Изменить задачу", "Edit task"),
         ("Vazifa nomi", "Название задачи", "Task name"),
         ("Sana", "Дата", "Date"),

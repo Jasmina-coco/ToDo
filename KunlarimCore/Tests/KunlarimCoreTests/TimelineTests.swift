@@ -26,6 +26,12 @@ struct TimelineTests {
         #expect(IconGuess.icon(for: "Nimadir boshqa") == "✨")
     }
 
+    @Test func shortEnglishWordsMatchOnlyWholeWords() {
+        // "Kechqurun" contains "run", "Ishxona" — not a workout.
+        #expect(IconGuess.icon(for: "Kechqurun kitob o'qish") == "📖")
+        #expect(IconGuess.icon(for: "Go for a run") == "🏃")
+    }
+
     @Test func timelineSplitsUntimedAndMarksLongGaps() {
         let d = day(2026, 12, 11)
         func add(_ t: String, _ m: Int?, _ dur: Int? = nil) -> TaskItem {

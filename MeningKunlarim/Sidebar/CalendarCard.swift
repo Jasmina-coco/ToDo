@@ -36,7 +36,7 @@ struct CalendarCard: View {
                                         isSelected: cell.date == model.selectedDay,
                                         isToday: Calendar.uz.isDateInToday(cell.date),
                                         mark: cell.inMonth ? marks[cell.date] : nil)
-                                .onTapGesture { model.select(cell.date) }
+                                .tappable { withAnimation(.spring(duration: 0.3, bounce: 0.35)) { model.select(cell.date) } }
                         }
                     }
                 }
@@ -56,7 +56,7 @@ struct CalendarCard: View {
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(Theme.softViolet))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .help(help)
     }
 }

@@ -21,7 +21,12 @@ public enum IconGuess {
 
     public static func icon(for title: String) -> String {
         let t = title.lowercased()
-        for (icon, words) in rules where words.contains(where: { t.contains($0) }) { return icon }
+        let words = t.split { !$0.isLetter && $0 != "'" }.map(String.init)
+        // Short keys must start a word ("run" is not in "Kechqurun"); longer ones are stems.
+        func hit(_ key: String) -> Bool {
+            key.count <= 4 && !key.contains(" ") ? words.contains { $0.hasPrefix(key) } : t.contains(key)
+        }
+        for (icon, keys) in rules where keys.contains(where: hit) { return icon }
         return "✨"
     }
 

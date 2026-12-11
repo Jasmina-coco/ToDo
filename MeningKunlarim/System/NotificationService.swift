@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import UserNotifications
 import KunlarimCore
 
@@ -84,11 +84,30 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
         return c
     }
 
-    // Show the banner even while the app is in front.
+    /// While ToDo is in front a banner would vanish in seconds, so show our own alarm
+    /// card instead (it stays until clicked). Otherwise the system banner as usual.
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                             willPresent notification: UNNotification) async
         -> UNNotificationPresentationOptions {
-        [.banner, .sound, .list]
+        let content = notification.request.content
+        let firedAt = notification.date
+        let raw = content.userInfo["taskID"] as? String
+        let title = content.title, body = content.body
+        return await MainActor.run {
+            guard NSApp.isActive, let raw, let id = UUID(uuidString: raw) else { return [.banner, .sound, .list] }
+            let time = body.split(separator: "·").last.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+            AlarmPanel.show(title: title, time: time, taskID: id, firedAt: firedAt, sound: sound,
+                            onDone: { self.onDone?(id, firedAt) },
+                            onSnooze: { self.snooze(id: id, title: title, body: body) })
+            return [.list]
+        }
+    }
+
+    /// Asks again in 10 minutes with the same text.
+    func snooze(id: UUID, title: String, body: String) {
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(Self.snoozeMinutes * 60), repeats: false)
+        center.add(UNNotificationRequest(identifier: "snooze-" + id.uuidString,
+                                         content: content(title: title, body: body, taskID: id), trigger: trigger))
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
@@ -103,11 +122,7 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
             case Self.doneAction:
                 onDone?(id, firedAt)
             case Self.snoozeAction:
-                let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(Self.snoozeMinutes * 60),
-                                                                repeats: false)
-                self.center.add(UNNotificationRequest(identifier: "snooze-" + raw,
-                                                 content: content(title: title, body: body, taskID: id),
-                                                 trigger: trigger))
+                snooze(id: id, title: title, body: body)
             default:
                 break
             }

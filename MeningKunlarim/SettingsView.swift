@@ -35,7 +35,7 @@ struct SettingsView: View {
                                         .font(.system(size: 12, weight: .medium))
                                         .foregroundStyle(Theme.primary)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.press)
                             }
                         }
                         .padding(.horizontal, 12).frame(height: 34)
@@ -64,7 +64,7 @@ struct SettingsView: View {
                         .foregroundStyle(style == .alert ? Color(hex: 0x15803D) : Theme.importantText)
                     if style != .alert {
                         Button(L("Mac sozlamalarida o'zgartirish")) { NSWorkspace.shared.open(NotificationService.settingsURL) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.press)
                             .font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.primary)
                     }
                 }
@@ -109,6 +109,6 @@ struct SettingsView: View {
                 .background(RoundedRectangle(cornerRadius: 9).fill(on ? Theme.softViolet : Theme.chipBg))
                 .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(on ? Theme.primary.opacity(0.35) : .clear))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }

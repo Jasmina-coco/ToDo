@@ -70,9 +70,10 @@ final class AppModel {
 
     @discardableResult
     func add(title: String, day: Date, minutes: Int?, isImportant: Bool,
-             repeatRule: RepeatRule, reminder: ReminderOption) -> TaskItem? {
+             repeatRule: RepeatRule, reminder: ReminderOption,
+             icon: String? = nil, color: TaskColor = .violet) -> TaskItem? {
         let t = store.add(title: title, day: day, minutes: minutes, isImportant: isImportant,
-                          repeatRule: repeatRule, reminder: reminder)
+                          repeatRule: repeatRule, reminder: reminder, icon: icon, color: color)
         if let t { onTaskSaved?(t); changed() }
         return t
     }
