@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import KunlarimCore
+import UserNotifications
 
 @main
 struct MeningKunlarimApp: App {
@@ -77,6 +78,11 @@ struct MeningKunlarimApp: App {
             if let t = store.add(title: "Eslatma sinovi", day: at, minutes: c.hour! * 60 + c.minute!,
                                  isImportant: false, repeatRule: .none, reminder: .atTime) {
                 NotificationService.shared.sync(t)
+                let s = await UNUserNotificationCenter.current().notificationSettings()
+                let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+                NSLog("TestReminder: auth=%d alert=%d style=%d pending=%d at=%02d:%02d",
+                      s.authorizationStatus.rawValue, s.alertSetting.rawValue, s.alertStyle.rawValue,
+                      pending.count, c.hour!, c.minute!)
             }
         }
         #endif
