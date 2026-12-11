@@ -3,8 +3,16 @@ import SwiftData
 import KunlarimCore
 import UserNotifications
 
+/// Keeps ToDo running after its window is closed while the desktop sticker is on.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        !(UserDefaults.standard.object(forKey: "stickerOn") as? Bool ?? true)
+    }
+}
+
 @main
 struct MeningKunlarimApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     let container: ModelContainer
     @State private var model: AppModel
     @State private var settings: AppSettings
@@ -27,13 +35,13 @@ struct MeningKunlarimApp: App {
         if CommandLine.arguments.contains("--demo") { model = DebugSnapshot.demoModel(); demo = true }
         #endif
         let settings = AppSettings()
-        Self.wireSystem(model, settings: settings, notifications: !demo)
+        Self.wireSystem(model, settings: settings, notifications: !demo, demo: demo)
         _model = State(initialValue: model)
         _settings = State(initialValue: settings)
     }
 
     /// Connects data changes to reminders and the Dock badge.
-    private static func wireSystem(_ model: AppModel, settings: AppSettings, notifications: Bool) {
+    private static func wireSystem(_ model: AppModel, settings: AppSettings, notifications: Bool, demo: Bool) {
         let refreshBadge = { DockBadge.update(count: model.store.remainingToday()) }
         model.onChange = refreshBadge
         if notifications {
@@ -52,6 +60,11 @@ struct MeningKunlarimApp: App {
                 service.registerCategory()
                 service.resyncAll(model.store.allTasks().filter(model.store.needsReminder))
             }
+        }
+        // Desktop sticker: show now, and again whenever its settings change.
+        if !demo || CommandLine.arguments.contains("--sticker") {
+            settings.onStickerChanged = { DesktopSticker.apply(settings: settings, model: model) }
+            DispatchQueue.main.async { DesktopSticker.apply(settings: settings, model: model) }
         }
         NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { model.dayChanged() }

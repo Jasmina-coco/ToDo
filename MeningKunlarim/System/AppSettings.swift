@@ -70,11 +70,50 @@ final class AppSettings {
         didSet { defaults.set(defaultReminder.rawValue, forKey: "defaultReminder") }
     }
 
+    /// Desktop sticker with today's tasks.
+    var stickerOn: Bool {
+        didSet { defaults.set(stickerOn, forKey: "stickerOn"); onStickerChanged?() }
+    }
+    /// true: above every window; false: on the desktop, under windows.
+    var stickerOnTop: Bool {
+        didSet { defaults.set(stickerOnTop, forKey: "stickerOnTop"); onStickerChanged?() }
+    }
+    var stickerColor: StickerColor {
+        didSet { defaults.set(stickerColor.rawValue, forKey: "stickerColor") }
+    }
+    /// Called when the sticker is turned on/off or moves between desktop and top.
+    var onStickerChanged: (() -> Void)?
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        stickerOn = defaults.object(forKey: "stickerOn") as? Bool ?? true
+        stickerOnTop = defaults.bool(forKey: "stickerOnTop")
+        stickerColor = StickerColor(rawValue: defaults.string(forKey: "stickerColor") ?? "") ?? .violet
         lang = Lang(rawValue: defaults.string(forKey: "lang") ?? "") ?? .uz
         sound = ReminderSound(rawValue: defaults.string(forKey: "sound") ?? "") ?? .bell
         defaultReminder = ReminderOption(rawValue: defaults.string(forKey: "defaultReminder") ?? "") ?? .atTime
         Lang.current = lang
+    }
+}
+
+/// Paper colours for the desktop sticker.
+enum StickerColor: String, CaseIterable, Identifiable {
+    case violet, yellow, mint, sky
+    var id: String { rawValue }
+    var colors: [Color] {
+        switch self {
+        case .violet: return [Color(hex: 0xA78BFA), Color(hex: 0xF472B6)]
+        case .yellow: return [Color(hex: 0xFEF08A), Color(hex: 0xFDBA74)]
+        case .mint: return [Color(hex: 0xA7F3D0), Color(hex: 0x6EE7B7)]
+        case .sky: return [Color(hex: 0xBAE6FD), Color(hex: 0xA5B4FC)]
+        }
+    }
+    var title: String {
+        switch self {
+        case .violet: return L("Binafsha-pushti")
+        case .yellow: return L("Sariq")
+        case .mint: return L("Yalpiz")
+        case .sky: return L("Osmon")
+        }
     }
 }

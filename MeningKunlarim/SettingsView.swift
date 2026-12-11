@@ -1,5 +1,6 @@
 import SwiftUI
 import UserNotifications
+import ServiceManagement
 import KunlarimCore
 
 /// Settings card (gear or ⌘,): grouped rows with coloured icons, each opening its own page
@@ -10,9 +11,10 @@ struct SettingsView: View {
     @State private var allowed = true
     @State private var page: Page?
     @State private var testSent = false
+    @State private var atLogin = SMAppService.mainApp.status == .enabled
     var onClose: () -> Void = {}
 
-    enum Page: Hashable { case language, reminders, keys, privacy }
+    enum Page: Hashable { case language, reminders, sticker, keys, privacy }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -86,6 +88,9 @@ struct SettingsView: View {
                 row("globe", tint: 0x3B82F6, L("Til"), value: settings.lang.nativeName) { page = .language }
                 divider
                 row("bell.badge.fill", tint: 0x22C55E, L("Eslatmalar va ovoz"), value: settings.sound.title) { page = .reminders }
+                divider
+                row("note.text", tint: 0xEC4899, L("Ish stoli stikeri"),
+                    value: settings.stickerOn ? L("Yoqilgan") : L("O'chiq")) { page = .sticker }
             }
             group(L("Yordam")) {
                 row("keyboard", tint: 0xF59E0B, L("Klaviatura tugmalari"), value: nil) { page = .keys }
@@ -139,6 +144,7 @@ struct SettingsView: View {
         switch p {
         case .language: return L("Til")
         case .reminders: return L("Eslatmalar va ovoz")
+        case .sticker: return L("Ish stoli stikeri")
         case .keys: return L("Klaviatura tugmalari")
         case .privacy: return L("Maxfiylik va ruxsatlar")
         }
@@ -149,6 +155,7 @@ struct SettingsView: View {
         switch p {
         case .language: languagePage
         case .reminders: remindersPage
+        case .sticker: stickerPage
         case .keys: keysPage
         case .privacy: privacyPage
         }
@@ -215,6 +222,63 @@ struct SettingsView: View {
                 .buttonStyle(.press)
                 Text(L("ToDo oldinda bo'lsa — budilnik oynasi, orqada bo'lsa — Mac eslatmasi chiqadi."))
                     .font(.system(size: 11)).foregroundStyle(Theme.muted)
+            }
+        }
+    }
+
+    private var stickerPage: some View {
+        @Bindable var settings = settings
+        return VStack(alignment: .leading, spacing: 20) {
+            StickerPreview(colors: settings.stickerColor.colors)
+                .frame(maxWidth: .infinity)
+            group(L("Bugungi vazifalar ish stolida, stiker ko'rinishida")) {
+                Toggle(isOn: $settings.stickerOn.animation()) {
+                    Text(L("Stikerni ko'rsatish")).font(.system(size: 14))
+                }
+                .toggleStyle(.switch).tint(Theme.primary)
+                .padding(.horizontal, 16).frame(minHeight: 50)
+            }
+            if settings.stickerOn {
+                group(L("Joylashuvi")) {
+                    pickRow("🖥  " + L("Ish stolida, oynalar ostida"), on: !settings.stickerOnTop) { settings.stickerOnTop = false }
+                    divider
+                    pickRow("📌  " + L("Hamma oynalar ustida"), on: settings.stickerOnTop) { settings.stickerOnTop = true }
+                }
+                group(L("Qog'oz rangi")) {
+                    HStack(spacing: 14) {
+                        ForEach(StickerColor.allCases) { c in
+                            Button { settings.stickerColor = c } label: {
+                                VStack(spacing: 6) {
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .fill(LinearGradient(colors: c.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
+                                        .frame(width: 44, height: 44)
+                                        .overlay(RoundedRectangle(cornerRadius: 6)
+                                            .strokeBorder(Theme.primaryDark, lineWidth: settings.stickerColor == c ? 2.5 : 0))
+                                        .shadow(color: .black.opacity(0.12), radius: 3, y: 2)
+                                    Text(c.title).font(.system(size: 11, weight: settings.stickerColor == c ? .semibold : .regular))
+                                }
+                            }
+                            .buttonStyle(.press)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(14)
+                }
+                group(L("Stiker doim ko'rinib turishi uchun")) {
+                    Toggle(isOn: $atLogin) {
+                        Text(L("Mac yoqilganda ToDo ochilsin")).font(.system(size: 14))
+                    }
+                    .toggleStyle(.switch).tint(Theme.primary)
+                    .padding(.horizontal, 16).frame(minHeight: 50)
+                    .onChange(of: atLogin) { _, on in
+                        do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } }
+                        catch { atLogin = SMAppService.mainApp.status == .enabled }
+                    }
+                }
+                Text(L("Stikerni sichqoncha bilan surib, xohlagan joyga qo'ying. Katakchani bossangiz — vazifa bajarildi."))
+                    .font(.system(size: 12)).foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 6)
             }
         }
     }
@@ -365,5 +429,29 @@ private struct RowBody: View {
             .animation(.easeOut(duration: 0.12), value: hovering)
             .onHover { hovering = $0 }
             .pointerStyle(.link)
+    }
+}
+
+/// Small picture of the sticker in the chosen colour.
+private struct StickerPreview: View {
+    let colors: [Color]
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("ToDo").font(.custom("Noteworthy", size: 22).bold()).frame(maxWidth: .infinity)
+            ForEach(["Kitob o'qish", "Sport", "Xarid"], id: \.self) { t in
+                HStack(spacing: 8) {
+                    RoundedRectangle(cornerRadius: 2).strokeBorder(lineWidth: 1.5).frame(width: 12, height: 12)
+                    Text(t).font(.custom("Noteworthy", size: 14))
+                }
+            }
+        }
+        .foregroundStyle(Color(hex: 0x241B4B))
+        .padding(14)
+        .frame(width: 150, height: 150, alignment: .top)
+        .background(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing))
+        .clipShape(UnevenRoundedRectangle(bottomTrailingRadius: 16))
+        .shadow(color: .black.opacity(0.2), radius: 6, y: 4)
+        .rotationEffect(.degrees(-2))
+        .animation(.easeOut(duration: 0.25), value: colors)
     }
 }

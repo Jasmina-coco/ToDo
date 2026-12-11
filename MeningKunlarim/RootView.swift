@@ -2,6 +2,8 @@ import SwiftUI
 import KunlarimCore
 
 struct RootView: View {
+    @Environment(\.openWindow) private var openWindow
+
     var body: some View {
         HStack(spacing: 0) {
             SidebarView()
@@ -10,6 +12,18 @@ struct RootView: View {
         .background(Theme.windowBg)
         .ignoresSafeArea()
         .frame(minWidth: 1100, minHeight: 720)
+        .onAppear {
+            // The sticker's "ToDo" title brings this window back, even after it was closed.
+            let open = openWindow
+            DesktopSticker.openMain = {
+                NSApp.activate()
+                if let w = NSApp.windows.first(where: { $0.title == "ToDo" && $0.isVisible }) {
+                    w.makeKeyAndOrderFront(nil)
+                } else {
+                    open(id: "main")
+                }
+            }
+        }
     }
 }
 
