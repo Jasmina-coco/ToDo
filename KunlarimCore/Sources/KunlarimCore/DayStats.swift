@@ -16,11 +16,13 @@ public enum Mood: Sendable, Equatable {
     }
 }
 
-public func uchqunMessage(_ s: DayStats) -> String {
-    if s.total == 0 { return "Bo'sh kun" }
-    if s.done == 0 { return "Nimadan boshlaymiz?" }
-    if s.done == s.total { return "Kun yopildi. Zo'r!" }
-    return s.fraction < 0.5 ? "Yaxshi boshlanish" : "Ozgina qoldi"
+public func uchqunMessage(_ s: DayStats, lang: Lang = .current) -> String {
+    let key: String
+    if s.total == 0 { key = "Bo'sh kun" }
+    else if s.done == 0 { key = "Nimadan boshlaymiz?" }
+    else if s.done == s.total { key = "Kun yopildi. Zo'r!" }
+    else { key = s.fraction < 0.5 ? "Yaxshi boshlanish" : "Ozgina qoldi" }
+    return L(key, lang)
 }
 
 extension TaskStore {

@@ -31,6 +31,22 @@ struct TaskStoreTests {
         #expect(store.needsReminder(daily))
     }
 
+    // "Bajarildi" on a notification must never un-tick a task that was already done.
+    @Test func markDoneIsIdempotentAndPerDay() throws {
+        let t = add("Mashq", day(2026, 12, 10), minutes: 450, rule: .daily)!
+        store.markDone(t, on: day(2026, 12, 11, 7, 30))
+        store.markDone(t, on: day(2026, 12, 11, 7, 31))
+        #expect(store.isDone(t, on: day(2026, 12, 11)))
+        #expect(!store.isDone(t, on: day(2026, 12, 10)))
+        #expect(try store.completionCount() == 1)
+    }
+
+    @Test func taskByID() {
+        let t = add("Mashq", day(2026, 12, 10))!
+        #expect(store.task(id: t.id)?.title == "Mashq")
+        #expect(store.task(id: UUID()) == nil)
+    }
+
     @Test func dayIsNormalisedToStartOfDay() {
         let t = add("Mashq", day(2026, 12, 10, 15, 40))!
         #expect(t.day == day(2026, 12, 10))

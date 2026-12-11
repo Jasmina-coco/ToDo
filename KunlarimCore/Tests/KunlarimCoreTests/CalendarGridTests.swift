@@ -43,6 +43,6 @@ struct CalendarGridTests {
         #expect(CalendarGrid.monthTitle(d) == "Dekabr 2026")
         #expect(CalendarGrid.dayTitle(d) == "10-dekabr")
         #expect(CalendarGrid.weekdayName(d) == "payshanba")
-        #expect(CalendarGrid.weekdaySymbols == ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"])
+        #expect(CalendarGrid.weekdaySymbols(.uz) == ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"])
     }
 }

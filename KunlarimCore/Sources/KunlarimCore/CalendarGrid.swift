@@ -17,12 +17,34 @@ public struct DayCell: Hashable, Sendable {
 }
 
 public enum CalendarGrid {
-    public static let weekdaySymbols = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"]
-    static let monthNames = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul",
-                             "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"]
+    public static func weekdaySymbols(_ lang: Lang = .current) -> [String] {
+        switch lang {
+        case .uz: return ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"]
+        case .ru: return ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+        case .en: return ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+        }
+    }
+    static func monthNames(_ lang: Lang) -> [String] {
+        switch lang {
+        case .uz: return ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul",
+                          "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"]
+        case .ru: return ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль",
+                          "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"]
+        case .en: return ["January", "February", "March", "April", "May", "June", "July",
+                          "August", "September", "October", "November", "December"]
+        }
+    }
+    /// Russian day titles need the genitive month ("11 декабря").
+    static let ruMonthsGenitive = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля",
+                                   "августа", "сентября", "октября", "ноября", "декабря"]
     /// Indexed by Calendar weekday (1 = Sunday).
-    static let weekdayNames = ["yakshanba", "dushanba", "seshanba", "chorshanba",
-                               "payshanba", "juma", "shanba"]
+    static func weekdayNames(_ lang: Lang) -> [String] {
+        switch lang {
+        case .uz: return ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"]
+        case .ru: return ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"]
+        case .en: return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+        }
+    }
 
     /// Weeks (Monday-first) covering the month of `month`, padded with neighbour days
     /// only to complete the first and last week.
@@ -45,17 +67,33 @@ public enum CalendarGrid {
         return stride(from: 0, to: cells.count, by: 7).map { Array(cells[$0..<$0 + 7]) }
     }
 
-    public static func monthTitle(_ month: Date, calendar: Calendar = .uz) -> String {
+    public static func monthTitle(_ month: Date, calendar: Calendar = .uz, lang: Lang = .current) -> String {
         let c = calendar.dateComponents([.year, .month], from: month)
-        return "\(monthNames[c.month! - 1]) \(c.year!)"
+        return "\(monthNames(lang)[c.month! - 1]) \(c.year!)"
     }
 
-    public static func dayTitle(_ day: Date, calendar: Calendar = .uz) -> String {
+    public static func dayTitle(_ day: Date, calendar: Calendar = .uz, lang: Lang = .current) -> String {
         let c = calendar.dateComponents([.day, .month], from: day)
-        return "\(c.day!)-\(monthNames[c.month! - 1].lowercased())"
+        let m = c.month! - 1
+        switch lang {
+        case .uz: return "\(c.day!)-\(monthNames(.uz)[m].lowercased())"
+        case .ru: return "\(c.day!) \(ruMonthsGenitive[m])"
+        case .en: return "\(monthNames(.en)[m]) \(c.day!)"
+        }
     }
 
-    public static func weekdayName(_ day: Date, calendar: Calendar = .uz) -> String {
-        weekdayNames[calendar.component(.weekday, from: day) - 1]
+    /// Short form for chips: "11-dek", "11 дек", "Dec 11".
+    public static func shortDayTitle(_ day: Date, calendar: Calendar = .uz, lang: Lang = .current) -> String {
+        let c = calendar.dateComponents([.day, .month], from: day)
+        let m = c.month! - 1
+        switch lang {
+        case .uz: return "\(c.day!)-\(monthNames(.uz)[m].lowercased().prefix(3))"
+        case .ru: return "\(c.day!) \(ruMonthsGenitive[m].prefix(3))"
+        case .en: return "\(monthNames(.en)[m].prefix(3)) \(c.day!)"
+        }
+    }
+
+    public static func weekdayName(_ day: Date, calendar: Calendar = .uz, lang: Lang = .current) -> String {
+        weekdayNames(lang)[calendar.component(.weekday, from: day) - 1]
     }
 }

@@ -94,6 +94,16 @@ public final class TaskStore {
         save()
     }
 
+    /// Ticks the task off for that day; does nothing if it is already done.
+    public func markDone(_ task: TaskItem, on date: Date) {
+        guard completion(task, on: date) == nil else { return }
+        toggle(task, on: date)
+    }
+
+    public func task(id: UUID) -> TaskItem? {
+        try? context.fetch(FetchDescriptor<TaskItem>(predicate: #Predicate { $0.id == id })).first
+    }
+
     func completionCount() throws -> Int {
         try context.fetchCount(FetchDescriptor<Completion>())
     }

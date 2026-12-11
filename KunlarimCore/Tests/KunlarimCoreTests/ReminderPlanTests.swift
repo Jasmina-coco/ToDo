@@ -24,8 +24,8 @@ struct ReminderPlanTests {
         let t = task()
         let p = ReminderPlan.make(for: t, now: morning)!
         #expect(p.id == t.id.uuidString)
-        #expect(p.title == "Mening kunlarim")
-        #expect(p.body == "Hisobotni yuborish · 14:00")
+        #expect(p.title == "⏰ Hisobotni yuborish")
+        #expect(p.body == "Vaqti keldi · 14:00")
         #expect(p.repeats == false)
         #expect(p.components == DateComponents(year: 2026, month: 12, day: 10, hour: 14, minute: 0))
     }
@@ -33,7 +33,8 @@ struct ReminderPlanTests {
     @Test func tenMinutesBefore() {
         let p = ReminderPlan.make(for: task(reminder: .tenMinutesBefore), now: morning)!
         #expect(p.components.hour == 13 && p.components.minute == 50)
-        #expect(p.body == "Hisobotni yuborish · 14:00")
+        #expect(p.title == "⏰ Hisobotni yuborish")
+        #expect(p.body == "10 daqiqadan keyin · 14:00")
     }
 
     @Test func dailyCrossingMidnight() {
@@ -61,5 +62,15 @@ struct ReminderPlanTests {
         let after = ReminderPlan.make(for: t, now: morning)!
         #expect(before.id == after.id)
         #expect(after.components.hour == 16)
+    }
+}
+
+struct ReminderPlanLangTests {
+    @Test func englishText() {
+        let t = TaskItem(title: "Run", day: day(2026, 12, 10), minutes: 14 * 60, isImportant: false,
+                         repeatRule: .none, reminder: .tenMinutesBefore)
+        let p = ReminderPlan.make(for: t, now: day(2026, 12, 10, 8), lang: .en)!
+        #expect(p.title == "⏰ Run")
+        #expect(p.body == "In 10 minutes · 14:00")
     }
 }

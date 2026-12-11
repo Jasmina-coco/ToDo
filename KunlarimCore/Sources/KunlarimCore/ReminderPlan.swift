@@ -13,7 +13,8 @@ public struct ReminderPlan: Equatable, Sendable {
         String(format: "%02d:%02d", minutes / 60, minutes % 60)
     }
 
-    public static func make(for task: TaskItem, now: Date, calendar: Calendar = .uz) -> ReminderPlan? {
+    public static func make(for task: TaskItem, now: Date, calendar: Calendar = .uz,
+                            lang: Lang = .current) -> ReminderPlan? {
         guard task.reminder != .off, let minutes = task.minutes else { return nil }
         var fire = minutes - (task.reminder == .tenMinutesBefore ? 10 : 0)
         var dayShift = 0
@@ -34,8 +35,9 @@ public struct ReminderPlan: Equatable, Sendable {
             if weekday < 1 { weekday += 7 }
             components = DateComponents(hour: hour, minute: minute, weekday: weekday)
         }
-        return ReminderPlan(id: task.id.uuidString, title: "Mening kunlarim",
-                            body: "\(task.title) · \(timeText(minutes))",
+        let lead = L(task.reminder == .tenMinutesBefore ? "10 daqiqadan keyin" : "Vaqti keldi", lang)
+        return ReminderPlan(id: task.id.uuidString, title: "⏰ \(task.title)",
+                            body: "\(lead) · \(timeText(minutes))",
                             components: components, repeats: task.repeatRule != .none)
     }
 }
