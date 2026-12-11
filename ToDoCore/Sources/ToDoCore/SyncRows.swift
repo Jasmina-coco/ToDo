@@ -16,6 +16,15 @@ public struct TaskRow: Codable, Sendable, Equatable {
     public var deleted: Bool
     public var clientUpdatedAt: Date
 
+    public init(id: UUID, title: String, day: String, minutes: Int?, important: Bool, repeatRule: String,
+                reminder: String, icon: String, color: String, duration: Int?, createdAt: Date,
+                deleted: Bool, clientUpdatedAt: Date) {
+        self.id = id; self.title = title; self.day = day; self.minutes = minutes; self.important = important
+        self.repeatRule = repeatRule; self.reminder = reminder; self.icon = icon; self.color = color
+        self.duration = duration; self.createdAt = createdAt; self.deleted = deleted
+        self.clientUpdatedAt = clientUpdatedAt
+    }
+
     enum CodingKeys: String, CodingKey {
         case id, title, day, minutes, important, reminder, icon, color, duration, deleted
         case repeatRule = "repeat_rule", createdAt = "created_at", clientUpdatedAt = "client_updated_at"
@@ -28,6 +37,10 @@ public struct CompletionRow: Codable, Sendable, Equatable {
     public var done: Bool
     public var clientUpdatedAt: Date
 
+    public init(taskId: UUID, day: String, done: Bool, clientUpdatedAt: Date) {
+        self.taskId = taskId; self.day = day; self.done = done; self.clientUpdatedAt = clientUpdatedAt
+    }
+
     enum CodingKeys: String, CodingKey {
         case day, done
         case taskId = "task_id", clientUpdatedAt = "client_updated_at"
@@ -38,6 +51,10 @@ public struct NoteRow: Codable, Sendable, Equatable {
     public var day: String
     public var text: String
     public var clientUpdatedAt: Date
+
+    public init(day: String, text: String, clientUpdatedAt: Date) {
+        self.day = day; self.text = text; self.clientUpdatedAt = clientUpdatedAt
+    }
 
     enum CodingKeys: String, CodingKey {
         case day, text
