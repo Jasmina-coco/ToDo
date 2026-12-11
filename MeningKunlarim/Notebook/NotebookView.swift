@@ -37,6 +37,7 @@ struct NotebookView: View {
             .background(RoundedRectangle(cornerRadius: 14).fill(Theme.paper))
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.paperBorder))
+            .hoverCard(lift: false)
             .frame(minHeight: 160, maxHeight: .infinity)
         }
         .onAppear { load(day) }

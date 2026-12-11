@@ -1,10 +1,12 @@
 import SwiftUI
+import KunlarimCore
 
 /// Half-circle progress gauge (violet → pink) with "n/m" in the middle.
 struct GaugeView: View {
     let fraction: Double
     let label: String
     @State private var shown: Double = 0
+    @State private var hovering = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -15,13 +17,18 @@ struct GaugeView: View {
                 .stroke(LinearGradient(colors: [Theme.primary, Theme.pink], startPoint: .leading, endPoint: .trailing),
                         style: StrokeStyle(lineWidth: 10, lineCap: .round))
                 .opacity(shown > 0.001 ? 1 : 0)
-            Text(label)
+            Text(hovering ? "\(Int((fraction * 100).rounded()))%" : label)
                 .font(.system(size: 20, weight: .heavy, design: .rounded))
                 .foregroundStyle(Theme.primaryDark)
                 .contentTransition(.numericText())
                 .offset(y: 4)
         }
         .frame(width: 104, height: 62)
+        .scaleEffect(hovering ? 1.06 : 1)
+        .animation(.spring(duration: 0.3, bounce: 0.35), value: hovering)
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
+        .help(L("Bajarilgan ulush"))
         .onAppear { withAnimation(.spring(duration: 1.2, bounce: 0.15)) { shown = fraction } }
         .onChange(of: fraction) { _, new in
             withAnimation(.spring(duration: 0.9, bounce: 0.2)) { shown = new }

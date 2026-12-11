@@ -8,6 +8,7 @@ struct UchqunView: View {
     var size: CGFloat = 60
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var celebrateStart: Date?
+    @State private var hovering = false
 
     var body: some View {
         TimelineView(.animation(paused: reduceMotion)) { context in
@@ -15,6 +16,13 @@ struct UchqunView: View {
             figure(t: reduceMotion ? 0 : t, now: context.date)
         }
         .frame(width: size, height: size)
+        .scaleEffect(hovering ? 1.08 : 1, anchor: .bottom)
+        .animation(.spring(duration: 0.3, bounce: 0.45), value: hovering)
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
+        .pointerStyle(.link)
+        // A click makes Uchqun hop, just for fun.
+        .onTapGesture { celebrateStart = .now }
         .onAppear { if mood == .celebrating { celebrateStart = .now } }
         .onChange(of: mood) { _, new in celebrateStart = new == .celebrating ? .now : nil }
         .accessibilityLabel(mood == .celebrating ? "Uchqun xursand" : "Uchqun")

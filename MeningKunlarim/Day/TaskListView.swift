@@ -17,6 +17,7 @@ struct TaskListView: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 110)
                 .card()
+                .hoverCard(lift: false)
             } else {
                 ScrollView {
                     VStack(spacing: 0) {
@@ -30,6 +31,7 @@ struct TaskListView: View {
                 .frame(maxHeight: CGFloat(tasks.count) * 55)
                 .card()
                 .clipShape(RoundedRectangle(cornerRadius: 14))
+                .hoverCard(lift: false)
             }
         }
         .animation(.easeOut(duration: 0.2), value: tasks.map(\.id))
@@ -53,12 +55,15 @@ struct TaskRow: View {
                 withAnimation(.spring(duration: 0.35, bounce: 0.4)) { model.toggle(task, on: day) }
             } label: {
                 ZStack {
-                    Circle().strokeBorder(Color(hex: 0xC9C3B8), lineWidth: 1.75).opacity(done ? 0 : 1)
+                    Circle().fill(task.color.fill).opacity(hovering && !done ? 1 : 0)
+                    Circle().strokeBorder(hovering ? task.color.strong : Color(hex: 0xC9C3B8), lineWidth: 1.75)
+                        .opacity(done ? 0 : 1)
                     Circle().fill(Theme.primary).scaleEffect(done ? 1 : 0.2).opacity(done ? 1 : 0)
                     Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
                         .scaleEffect(done ? 1 : 0.4).opacity(done ? 1 : 0)
                 }
                 .frame(width: 22, height: 22)
+                .overlay(CheckBurst(trigger: done, colors: [task.color.strong, Theme.pink, Theme.allDone]))
                 .contentShape(Circle())
             }
             .buttonStyle(.press)
@@ -68,6 +73,9 @@ struct TaskRow: View {
                 .font(.system(size: 15))
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(task.color.fill))
+                .overlay(Circle().strokeBorder(task.color.strong.opacity(hovering ? 0.5 : 0), lineWidth: 1.5))
+                .scaleEffect(hovering ? 1.12 : 1)
+                .rotationEffect(.degrees(hovering ? -8 : 0))
                 .opacity(done ? 0.5 : 1)
 
             if editing {
@@ -120,9 +128,17 @@ struct TaskRow: View {
         }
         .padding(.horizontal, 18)
         .frame(height: 54)
-        .background(hovering ? Theme.softViolet.opacity(0.45) : .white)
+        .background(hovering ? task.color.fill.opacity(0.55) : .white)
+        // A coloured edge slides in on the left while the pointer is over the row.
+        .overlay(alignment: .leading) {
+            Capsule().fill(task.color.strong)
+                .frame(width: 4, height: hovering ? 30 : 0)
+                .padding(.leading, 5)
+        }
         .contentShape(Rectangle())
+        .pressFeedback()
         .onHover { hovering = $0 }
+        .animation(.spring(duration: 0.28, bounce: 0.35), value: hovering)
         .contextMenu { rowMenu }
     }
 

@@ -128,6 +128,7 @@ enum Strings {
         ("Yopish", "Закрыть", "Close"),
         ("Vaqtsiz vazifalar", "Задачи без времени", "No-time tasks"),
         // Desktop sticker
+        ("Bajarilgan ulush", "Доля выполненного", "Share done"),
         ("Ikki marta bosing — ToDo ochiladi. Surib joyini o'zgartiring.", "Двойной клик — открыть ToDo. Перетащите, чтобы переместить.", "Double-click to open ToDo. Drag to move."),
         ("Yoqilgan", "Включён", "On"),
         ("Bugun bo'sh kun", "Сегодня свободный день", "A free day today"),

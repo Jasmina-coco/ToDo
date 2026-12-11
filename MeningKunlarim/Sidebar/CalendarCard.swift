@@ -46,6 +46,7 @@ struct CalendarCard: View {
         .background(RoundedRectangle(cornerRadius: 18).fill(.white)
             .shadow(color: Color(hex: 0x4C2A80).opacity(0.06), radius: 7, y: 4))
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line))
+        .hoverCard(radius: 18)
     }
 
     private func navButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
@@ -77,6 +78,7 @@ struct DayCellView: View {
             Circle()
                 .fill(dotColor)
                 .frame(width: 6, height: 6)
+                .scaleEffect(hovering && mark != nil ? 1.5 : 1)
         }
         .frame(width: 38, height: 44)
         .background(RoundedRectangle(cornerRadius: 12).fill(background))
@@ -85,9 +87,11 @@ struct DayCellView: View {
                 RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.primary.opacity(0.6), lineWidth: 1.5)
             }
         }
+        .shadow(color: Theme.primary.opacity(isSelected ? 0.35 : 0), radius: 6, y: 3)
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.15), value: isSelected)
+        .animation(.spring(duration: 0.25, bounce: 0.4), value: hovering)
     }
 
     private var textColor: Color {
