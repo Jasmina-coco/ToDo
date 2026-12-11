@@ -24,6 +24,11 @@ public final class TaskItem {
     var colorRaw: String = TaskColor.violet.rawValue
     /// Length in minutes, nil = just a moment in time.
     public var duration: Int? = nil
+    /// Sync bookkeeping: when this copy last changed, whether the server still needs it,
+    /// and a tombstone so other Macs learn about deletions.
+    public var updatedAt: Date = Date.distantPast
+    public var dirty: Bool = true
+    public var deleted: Bool = false
 
     public var color: TaskColor {
         get { TaskColor(rawValue: colorRaw) ?? .violet }
@@ -70,6 +75,10 @@ public final class TaskItem {
 public final class Completion {
     public var taskID: UUID
     public var day: Date
+    /// Unticking keeps the row (done = false) so the change can sync.
+    public var done: Bool = true
+    public var updatedAt: Date = Date.distantPast
+    public var dirty: Bool = true
     public init(taskID: UUID, day: Date) { self.taskID = taskID; self.day = day }
 }
 
@@ -77,5 +86,7 @@ public final class Completion {
 public final class DayNote {
     @Attribute(.unique) public var day: Date
     public var text: String
+    public var updatedAt: Date = Date.distantPast
+    public var dirty: Bool = true
     public init(day: Date, text: String) { self.day = day; self.text = text }
 }

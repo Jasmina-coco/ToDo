@@ -38,7 +38,7 @@ struct TaskStoreTests {
         store.markDone(t, on: day(2026, 12, 11, 7, 31))
         #expect(store.isDone(t, on: day(2026, 12, 11)))
         #expect(!store.isDone(t, on: day(2026, 12, 10)))
-        #expect(try store.completionCount() == 1)
+        #expect(store.allCompletions().count == 1)
     }
 
     @Test func taskByID() {
@@ -78,12 +78,13 @@ struct TaskStoreTests {
         #expect(store.tasks(on: day(2026, 12, 10)).map(\.title) == ["Mashq", "Hisobot", "Kitob"])
     }
 
-    @Test func deleteRemovesCompletions() throws {
+    @Test func deletedTaskLeavesNoTrace() {
         let t = add("X", day(2026, 12, 10))!
         store.toggle(t, on: day(2026, 12, 10))
         store.delete(t)
         #expect(store.tasks(on: day(2026, 12, 10)).isEmpty)
-        #expect(try store.completionCount() == 0)
+        #expect(store.daysWithTasks(in: day(2026, 12, 1)).isEmpty)
+        #expect(store.remainingToday() == 0)
     }
 
     @Test func noteRoundTrip() {

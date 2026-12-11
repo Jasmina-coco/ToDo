@@ -32,6 +32,7 @@ public final class TaskStore {
                             icon: icon ?? IconGuess.icon(for: trimmed), color: color,
                             duration: duration, calendar: calendar)
         context.insert(task)
+        touch(task)
         save()
         return task
     }
@@ -39,21 +40,36 @@ public final class TaskStore {
     public func update(_ task: TaskItem) {
         task.title = task.title.trimmingCharacters(in: .whitespacesAndNewlines)
         task.day = calendar.startOfDay(for: task.day)
+        touch(task)
         save()
     }
 
+    /// Marks the task deleted (a tombstone) so other Macs learn about it through sync.
     public func delete(_ task: TaskItem) {
-        let id = task.id
-        for c in (try? context.fetch(FetchDescriptor<Completion>(predicate: #Predicate { $0.taskID == id }))) ?? [] {
-            context.delete(c)
-        }
-        context.delete(task)
+        task.deleted = true
+        touch(task)
         save()
     }
 
     public func allTasks() -> [TaskItem] {
+        (try? context.fetch(FetchDescriptor<TaskItem>(predicate: #Predicate { !$0.deleted }))) ?? []
+    }
+
+    public func allTasksIncludingDeleted() -> [TaskItem] {
         (try? context.fetch(FetchDescriptor<TaskItem>())) ?? []
     }
+
+    public func allCompletions() -> [Completion] {
+        (try? context.fetch(FetchDescriptor<Completion>())) ?? []
+    }
+
+    public func allNotes() -> [DayNote] {
+        (try? context.fetch(FetchDescriptor<DayNote>())) ?? []
+    }
+
+    func touch(_ task: TaskItem) { task.updatedAt = .now; task.dirty = true }
+    func touch(_ c: Completion) { c.updatedAt = .now; c.dirty = true }
+    func touch(_ n: DayNote) { n.updatedAt = .now; n.dirty = true }
 
     public func tasks(on date: Date) -> [TaskItem] {
         sorted(allTasks().filter { $0.occurs(on: date, calendar: calendar) })
@@ -80,7 +96,7 @@ public final class TaskStore {
     }
 
     public func isDone(_ task: TaskItem, on date: Date) -> Bool {
-        completion(task, on: date) != nil
+        completion(task, on: date)?.done == true
     }
 
     /// A one-off task already ticked off needs no reminder; repeating ones keep theirs.
@@ -90,25 +106,24 @@ public final class TaskStore {
 
     public func toggle(_ task: TaskItem, on date: Date) {
         if let c = completion(task, on: date) {
-            context.delete(c)
+            c.done.toggle()
+            touch(c)
         } else {
-            context.insert(Completion(taskID: task.id, day: calendar.startOfDay(for: date)))
+            let c = Completion(taskID: task.id, day: calendar.startOfDay(for: date))
+            context.insert(c)
+            touch(c)
         }
         save()
     }
 
     /// Ticks the task off for that day; does nothing if it is already done.
     public func markDone(_ task: TaskItem, on date: Date) {
-        guard completion(task, on: date) == nil else { return }
+        guard !isDone(task, on: date) else { return }
         toggle(task, on: date)
     }
 
     public func task(id: UUID) -> TaskItem? {
-        try? context.fetch(FetchDescriptor<TaskItem>(predicate: #Predicate { $0.id == id })).first
-    }
-
-    func completionCount() throws -> Int {
-        try context.fetchCount(FetchDescriptor<Completion>())
+        try? context.fetch(FetchDescriptor<TaskItem>(predicate: #Predicate { $0.id == id && !$0.deleted })).first
     }
 
     // MARK: Notes
@@ -122,9 +137,13 @@ public final class TaskStore {
 
     public func setNote(_ text: String, for date: Date) {
         if let n = dayNote(date) {
+            guard n.text != text else { return }
             n.text = text
+            touch(n)
         } else {
-            context.insert(DayNote(day: calendar.startOfDay(for: date), text: text))
+            let n = DayNote(day: calendar.startOfDay(for: date), text: text)
+            context.insert(n)
+            touch(n)
         }
         save()
     }
