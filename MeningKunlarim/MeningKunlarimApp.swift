@@ -7,6 +7,7 @@ import UserNotifications
 struct MeningKunlarimApp: App {
     let container: ModelContainer
     @State private var model: AppModel
+    @State private var settings: AppSettings
 
     init() {
         #if DEBUG
@@ -25,12 +26,14 @@ struct MeningKunlarimApp: App {
         // `--demo`: in-memory demo data, never touches the real store or notifications.
         if CommandLine.arguments.contains("--demo") { model = DebugSnapshot.demoModel(); demo = true }
         #endif
-        Self.wireSystem(model, notifications: !demo)
+        let settings = AppSettings()
+        Self.wireSystem(model, settings: settings, notifications: !demo)
         _model = State(initialValue: model)
+        _settings = State(initialValue: settings)
     }
 
     /// Connects data changes to reminders and the Dock badge.
-    private static func wireSystem(_ model: AppModel, notifications: Bool) {
+    private static func wireSystem(_ model: AppModel, settings: AppSettings, notifications: Bool) {
         let refreshBadge = { DockBadge.update(count: model.store.remainingToday()) }
         model.onChange = refreshBadge
         if notifications {
@@ -39,6 +42,16 @@ struct MeningKunlarimApp: App {
                 if model.store.needsReminder(t) { service.sync(t) } else { service.remove(id: t.id) }
             }
             model.onTaskDeleted = { service.remove(id: $0) }
+            service.sound = settings.sound
+            service.onDone = { id, firedAt in
+                if let t = model.store.task(id: id) { model.markDone(t, on: firedAt) }
+            }
+            // Language or sound changed: re-create the reminders so text and sound follow.
+            settings.onRemindersChanged = {
+                service.sound = settings.sound
+                service.registerCategory()
+                service.resyncAll(model.store.allTasks().filter(model.store.needsReminder))
+            }
         }
         NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { model.dayChanged() }
@@ -49,24 +62,41 @@ struct MeningKunlarimApp: App {
         // A single main window: it always opens at launch and reopens from the Dock.
         Window("Mening kunlarim", id: "main") {
             RootView()
+                .id(settings.lang)  // rebuild every label when the language changes
                 .environment(model)
+                .environment(settings)
                 .preferredColorScheme(.light)
                 .modelContainer(container)
                 .task { await launchSetup() }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
                     // Re-check after the user may have changed it in System Settings.
                     guard model.onTaskSaved != nil else { return }
-                    Task { model.remindersBlocked = !(await NotificationService.shared.isAllowed()) }
+                    Task { await refreshReminderState() }
                 }
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1280, height: 820)
+
+        Settings {
+            SettingsView()
+                .id(settings.lang)
+                .environment(settings)
+                .preferredColorScheme(.light)
+        }
+    }
+
+    private func refreshReminderState() async {
+        let service = NotificationService.shared
+        model.remindersBlocked = !(await service.isAllowed())
+        let style = await service.alertStyle()
+        model.remindersTemporary = !model.remindersBlocked && style != .alert
     }
 
     private func launchSetup() async {
         DockBadge.update(count: model.store.remainingToday())
         guard model.onTaskSaved != nil else { return }  // demo mode
-        model.remindersBlocked = !(await NotificationService.shared.requestAuthorization())
+        await NotificationService.shared.requestAuthorization()
+        await refreshReminderState()
         NotificationService.shared.resyncAll(model.store.allTasks().filter(model.store.needsReminder))
         #if DEBUG
         // `--test-reminder`: schedule one real notification 1 minute ahead for an

@@ -41,9 +41,9 @@ struct DayHeader: View {
     private func subtitle(for day: Date) -> String {
         let cal = Calendar.uz
         let weekday = CalendarGrid.weekdayName(day)
-        if cal.isDateInToday(day) { return "Bugun · \(weekday)" }
-        if cal.isDateInTomorrow(day) { return "Ertaga · \(weekday)" }
-        if cal.isDateInYesterday(day) { return "Kecha · \(weekday)" }
+        if cal.isDateInToday(day) { return "\(L("Bugun")) · \(weekday)" }
+        if cal.isDateInTomorrow(day) { return "\(L("Ertaga")) · \(weekday)" }
+        if cal.isDateInYesterday(day) { return "\(L("Kecha")) · \(weekday)" }
         return weekday.prefix(1).uppercased() + weekday.dropFirst()
     }
 }

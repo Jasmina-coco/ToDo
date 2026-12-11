@@ -17,8 +17,8 @@ struct NotebookView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text("Kun daftari").font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.ink)
-                Text("Xohlaganingizcha yozing · avtomatik saqlanadi")
+                Text(L("Kun daftari")).font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.ink)
+                Text(L("Xohlaganingizcha yozing · avtomatik saqlanadi"))
                     .font(.system(size: 12)).foregroundStyle(Theme.muted)
             }
 

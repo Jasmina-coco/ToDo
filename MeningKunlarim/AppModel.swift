@@ -11,6 +11,8 @@ final class AppModel {
     private(set) var revision = 0
     /// True when macOS blocks our reminders; the sidebar then shows how to turn them on.
     var remindersBlocked = false
+    /// True when reminders show as banners that vanish; the sidebar suggests "Persistent".
+    var remindersTemporary = false
     /// Called after any data change (Dock badge).
     var onChange: (() -> Void)?
     /// Called after a task is added or edited (reminder scheduling).
@@ -77,6 +79,7 @@ final class AppModel {
 
     func update(_ t: TaskItem) { store.update(t); onTaskSaved?(t); changed() }
     func toggle(_ t: TaskItem, on day: Date) { store.toggle(t, on: day); onTaskSaved?(t); changed() }
+    func markDone(_ t: TaskItem, on day: Date) { store.markDone(t, on: day); onTaskSaved?(t); changed() }
     func delete(_ t: TaskItem) { onTaskDeleted?(t.id); store.delete(t); changed() }
     func setNote(_ text: String, for day: Date) { store.setNote(text, for: day) }
 }

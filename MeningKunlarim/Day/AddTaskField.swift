@@ -1,4 +1,5 @@
 import SwiftUI
+import KunlarimCore
 
 struct AddTaskField: View {
     var onSubmit: (String) -> Void
@@ -10,7 +11,7 @@ struct AddTaskField: View {
             Image(systemName: "plus")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.primary)
-            TextField("", text: $text, prompt: Text("Bu kunga vazifa yozing…").foregroundStyle(Color(hex: 0xA9A398)))
+            TextField("", text: $text, prompt: Text(L("Bu kunga vazifa yozing…")).foregroundStyle(Color(hex: 0xA9A398)))
                 .textFieldStyle(.plain)
                 .font(.system(size: 15))
                 .foregroundStyle(Theme.ink)

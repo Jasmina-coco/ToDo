@@ -13,7 +13,7 @@ struct TaskListView: View {
             if tasks.isEmpty {
                 VStack(spacing: 6) {
                     Image(systemName: "sun.haze").font(.system(size: 22)).foregroundStyle(Theme.primary.opacity(0.7))
-                    Text("Bu kunga hali vazifa yo'q").font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.muted)
+                    Text(L("Bu kunga hali vazifa yo'q")).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.muted)
                 }
                 .frame(maxWidth: .infinity, minHeight: 110)
                 .card()
@@ -62,7 +62,7 @@ struct TaskRow: View {
                 .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .help(done ? "Bajarilmagan deb belgilash" : "Bajarildi deb belgilash")
+            .help(done ? L("Bajarilmagan deb belgilash") : L("Bajarildi deb belgilash"))
 
             if editing {
                 TextField("", text: $draft)
@@ -84,13 +84,13 @@ struct TaskRow: View {
 
             if task.repeatRule != .none {
                 Image(systemName: "repeat").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
-                    .help(task.repeatRule == .daily ? "Har kuni" : "Har hafta")
+                    .help(task.repeatRule == .daily ? L("Har kuni") : L("Har hafta"))
             }
             if task.reminder != .off && task.minutes != nil {
                 Image(systemName: "bell").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
             }
             if task.isImportant {
-                Text("Muhim")
+                Text(L("Muhim"))
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.importantText)
                     .padding(.horizontal, 9).padding(.vertical, 3)
@@ -122,13 +122,13 @@ struct TaskRow: View {
 
     @ViewBuilder
     private var rowMenu: some View {
-        Button("Sozlamalar…") { onEdit(task) }
-        Button("Nomini o'zgartirish") { startEditing() }
-        Button(task.isImportant ? "Muhim emas" : "Muhim") {
+        Button(L("Sozlamalar…")) { onEdit(task) }
+        Button(L("Nomini o'zgartirish")) { startEditing() }
+        Button(task.isImportant ? L("Muhim emas") : L("Muhim")) {
             task.isImportant.toggle(); model.update(task)
         }
         Divider()
-        Button("O'chirish", role: .destructive) {
+        Button(L("O'chirish"), role: .destructive) {
             withAnimation { model.delete(task) }
         }
     }

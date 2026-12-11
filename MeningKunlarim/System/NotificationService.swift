@@ -4,14 +4,34 @@ import KunlarimCore
 
 /// Schedules macOS notifications for tasks. The request id is the task id, so syncing
 /// after an edit replaces the old request. macOS delivers them even when the app is closed.
+/// Each reminder carries two buttons: "Bajarildi" and "10 daqiqadan keyin eslat".
 @MainActor
 final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
     static let shared = NotificationService()
     private let center = UNUserNotificationCenter.current()
 
+    static let categoryID = "TASK_REMINDER"
+    static let doneAction = "DONE"
+    static let snoozeAction = "SNOOZE"
+    static let snoozeMinutes = 10
+
+    /// Sound for new and re-synced reminders (from Settings).
+    var sound: ReminderSound = .bell
+    /// "Bajarildi" pressed on a reminder: task id and the day it fired.
+    var onDone: ((UUID, Date) -> Void)?
+
     private override init() {
         super.init()
         center.delegate = self
+        registerCategory()
+    }
+
+    /// Button titles follow the app language, so this is re-run when it changes.
+    func registerCategory() {
+        let done = UNNotificationAction(identifier: Self.doneAction, title: "✓ " + L("Bajarildi"), options: [])
+        let snooze = UNNotificationAction(identifier: Self.snoozeAction, title: L("10 daqiqadan keyin eslat"), options: [])
+        center.setNotificationCategories([UNNotificationCategory(identifier: Self.categoryID,
+                                                                 actions: [done, snooze], intentIdentifiers: [])])
     }
 
     /// Asks once; returns whether banners are allowed.
@@ -26,6 +46,11 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
         return s.authorizationStatus == .authorized || s.authorizationStatus == .provisional
     }
 
+    /// Whether macOS keeps our reminders on screen until closed ("Persistent" / Alerts style).
+    func alertStyle() async -> UNAlertStyle {
+        await center.notificationSettings().alertStyle
+    }
+
     /// System Settings › Notifications, where the user can turn reminders on.
     static let settingsURL = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")!
 
@@ -33,16 +58,14 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
         let id = task.id.uuidString
         center.removePendingNotificationRequests(withIdentifiers: [id])
         guard let plan = ReminderPlan.make(for: task, now: now) else { return }
-        let content = UNMutableNotificationContent()
-        content.title = plan.title
-        content.body = plan.body
-        content.sound = .default
         let trigger = UNCalendarNotificationTrigger(dateMatching: plan.components, repeats: plan.repeats)
-        center.add(UNNotificationRequest(identifier: plan.id, content: content, trigger: trigger))
+        center.add(UNNotificationRequest(identifier: plan.id,
+                                         content: content(title: plan.title, body: plan.body, taskID: task.id),
+                                         trigger: trigger))
     }
 
     func remove(id: UUID) {
-        center.removePendingNotificationRequests(withIdentifiers: [id.uuidString])
+        center.removePendingNotificationRequests(withIdentifiers: [id.uuidString, "snooze-" + id.uuidString])
     }
 
     /// Re-creates every request from the stored tasks (on launch), dropping stale ones.
@@ -51,10 +74,43 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
         for t in tasks { sync(t) }
     }
 
+    private func content(title: String, body: String, taskID: UUID) -> UNMutableNotificationContent {
+        let c = UNMutableNotificationContent()
+        c.title = title
+        c.body = body
+        c.sound = sound.notificationSound
+        c.categoryIdentifier = Self.categoryID
+        c.userInfo = ["taskID": taskID.uuidString]
+        return c
+    }
+
     // Show the banner even while the app is in front.
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                             willPresent notification: UNNotification) async
         -> UNNotificationPresentationOptions {
         [.banner, .sound, .list]
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                            didReceive response: UNNotificationResponse) async {
+        let n = response.notification
+        let action = response.actionIdentifier
+        let title = n.request.content.title, body = n.request.content.body
+        let firedAt = n.date
+        guard let raw = n.request.content.userInfo["taskID"] as? String, let id = UUID(uuidString: raw) else { return }
+        await MainActor.run {
+            switch action {
+            case Self.doneAction:
+                onDone?(id, firedAt)
+            case Self.snoozeAction:
+                let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(Self.snoozeMinutes * 60),
+                                                                repeats: false)
+                self.center.add(UNNotificationRequest(identifier: "snooze-" + raw,
+                                                 content: content(title: title, body: body, taskID: id),
+                                                 trigger: trigger))
+            default:
+                break
+            }
+        }
     }
 }

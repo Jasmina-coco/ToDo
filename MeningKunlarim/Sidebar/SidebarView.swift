@@ -3,6 +3,7 @@ import KunlarimCore
 
 struct SidebarView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         let summary = model.monthSummary(model.shownMonth)
@@ -13,15 +14,27 @@ struct SidebarView: View {
                     .fill(Theme.primary)
                     .frame(width: 30, height: 30)
                     .overlay(Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(.white))
-                Text("Mening kunlarim")
+                Text(L("Mening kunlarim"))
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.ink)
+                Spacer()
+                Button { openSettings() } label: {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(Theme.muted)
+                        .frame(width: 30, height: 30)
+                        .background(Circle().fill(.white))
+                        .overlay(Circle().strokeBorder(Theme.line))
+                }
+                .buttonStyle(.plain)
+                .help(L("Sozlamalar"))
+                .keyboardShortcut(",", modifiers: .command)
             }
 
             CalendarCard()
 
             Button { model.goToday() } label: {
-                Text("Bugunga qaytish")
+                Text(L("Bugunga qaytish"))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.primary)
                     .frame(maxWidth: .infinity, minHeight: 38)
@@ -31,14 +44,14 @@ struct SidebarView: View {
             .keyboardShortcut("t", modifiers: .command)
 
             HStack(spacing: 16) {
-                legend(Theme.primary, "Vazifa bor")
-                legend(Theme.allDone, "Hammasi bajarilgan")
+                legend(Theme.primary, L("Vazifa bor"))
+                legend(Theme.allDone, L("Hammasi bajarilgan"))
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("Shu oy").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.muted)
-                Text("\(summary.days) kun belgilangan").font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)
-                Text("\(summary.tasks) ta vazifa · \(summary.done) tasi bajarildi")
+                Text(L("Shu oy")).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.muted)
+                Text("\(summary.days) \(L("kun belgilangan"))").font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)
+                Text("\(summary.tasks) \(L("ta vazifa")) · \(summary.done) \(L("tasi bajarildi"))")
                     .font(.system(size: 13)).foregroundStyle(Theme.muted)
             }
             .padding(.horizontal, 16).padding(.vertical, 14)
@@ -48,22 +61,14 @@ struct SidebarView: View {
             Spacer(minLength: 0)
 
             if model.remindersBlocked {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("Eslatmalar o'chiq", systemImage: "bell.slash")
-                        .font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.importantText)
-                    Text("Vazifa vaqti kelganda xabar chiqishi uchun Mac sozlamalarida ruxsat bering.")
-                        .font(.system(size: 12)).foregroundStyle(Theme.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button("Sozlamalarni ochish") { NSWorkspace.shared.open(NotificationService.settingsURL) }
-                        .buttonStyle(.plain)
-                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.primary)
-                }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 12).fill(Theme.importantBg.opacity(0.6)))
+                notice(icon: "bell.slash", title: L("Eslatmalar o'chiq"),
+                       text: L("Vazifa vaqti kelganda xabar chiqishi uchun Mac sozlamalarida ruxsat bering."))
+            } else if model.remindersTemporary {
+                notice(icon: "bell.badge", title: L("Eslatma yo'qolib qolmasin"),
+                       text: L("Mac sozlamalarida \"Doimiy\" (Persistent) uslubini tanlang — eslatma siz yopmaguningizcha turadi."))
             }
 
-            Label("Ma'lumotlar faqat shu Mac'da saqlanadi", systemImage: "lock")
+            Label(L("Ma'lumotlar faqat shu Mac'da saqlanadi"), systemImage: "lock")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.muted)
         }
@@ -74,6 +79,22 @@ struct SidebarView: View {
         .frame(maxHeight: .infinity)
         .background(Theme.sidebar)
         .overlay(alignment: .trailing) { Rectangle().fill(Theme.line).frame(width: 1) }
+    }
+
+    private func notice(icon: String, title: String, text: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(title, systemImage: icon)
+                .font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.importantText)
+            Text(text)
+                .font(.system(size: 12)).foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(L("Sozlamalarni ochish")) { NSWorkspace.shared.open(NotificationService.settingsURL) }
+                .buttonStyle(.plain)
+                .font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.primary)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.importantBg.opacity(0.6)))
     }
 
     private func legend(_ color: Color, _ text: String) -> some View {

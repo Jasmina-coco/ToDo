@@ -14,13 +14,13 @@ struct CalendarCard: View {
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                 Spacer()
-                navButton("chevron.left", help: "Oldingi oy") { model.shiftMonth(-1) }
-                navButton("chevron.right", help: "Keyingi oy") { model.shiftMonth(1) }
+                navButton("chevron.left", help: L("Oldingi oy")) { model.shiftMonth(-1) }
+                navButton("chevron.right", help: L("Keyingi oy")) { model.shiftMonth(1) }
             }
 
             VStack(spacing: 4) {
                 HStack(spacing: 2) {
-                    ForEach(Array(CalendarGrid.weekdaySymbols.enumerated()), id: \.offset) { i, s in
+                    ForEach(Array(CalendarGrid.weekdaySymbols().enumerated()), id: \.offset) { i, s in
                         let weekend = i >= 5
                         Text(s)
                             .font(.system(size: 12, weight: weekend ? .semibold : .medium))
