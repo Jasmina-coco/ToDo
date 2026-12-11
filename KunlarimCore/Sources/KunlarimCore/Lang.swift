@@ -60,7 +60,6 @@ enum Strings {
         ("Xohlaganingizcha yozing · avtomatik saqlanadi", "Пишите что угодно · сохраняется автоматически",
          "Write anything · saved automatically"),
         // Sidebar
-        ("Mening kunlarim", "Мои дни", "My days"),
         ("Bugunga qaytish", "Вернуться к сегодня", "Back to today"),
         ("Vazifa bor", "Есть задачи", "Has tasks"),
         ("Hammasi bajarilgan", "Всё выполнено", "All done"),

@@ -60,7 +60,7 @@ struct MeningKunlarimApp: App {
 
     var body: some Scene {
         // A single main window: it always opens at launch and reopens from the Dock.
-        Window("Mening kunlarim", id: "main") {
+        Window("ToDo", id: "main") {
             RootView()
                 .id(settings.lang)  // rebuild every label when the language changes
                 .environment(model)

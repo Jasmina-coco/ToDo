@@ -14,7 +14,7 @@ struct SidebarView: View {
                     .fill(Theme.primary)
                     .frame(width: 30, height: 30)
                     .overlay(Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(.white))
-                Text(L("Mening kunlarim"))
+                Text("ToDo")  // the app name is the same in every language
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                 Spacer()
