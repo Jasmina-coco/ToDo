@@ -10,10 +10,12 @@ struct SidebarView: View {
 
         VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 10) {
-                RoundedRectangle(cornerRadius: 9)
-                    .fill(Theme.primary)
-                    .frame(width: 30, height: 30)
-                    .overlay(Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(.white))
+                Image("Logo")
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 32, height: 32)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .shadow(color: Theme.primary.opacity(0.25), radius: 3, y: 1.5)
                 Text("ToDo")  // the app name is the same in every language
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.ink)
