@@ -76,12 +76,12 @@ struct MeningKunlarimApp: App {
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1280, height: 820)
-
-        Settings {
-            SettingsView()
-                .id(settings.lang)
-                .environment(settings)
-                .preferredColorScheme(.light)
+        .commands {
+            // ⌘, opens the settings card (same floating panel as the task card).
+            CommandGroup(replacing: .appSettings) {
+                Button(L("Sozlamalar") + "…") { SettingsPanel.toggle(settings: settings) }
+                    .keyboardShortcut(",", modifiers: .command)
+            }
         }
     }
 
@@ -103,7 +103,9 @@ struct MeningKunlarimApp: App {
         // in-memory task. Checks the notification path without touching real data.
         if CommandLine.arguments.contains("--test-reminder"), let store = try? TaskStore.inMemory() {
             let cal = Calendar.uz
-            let at = cal.date(byAdding: .minute, value: 1, to: .now)!
+            let a = CommandLine.arguments
+            let lead = a.firstIndex(of: "--test-reminder").flatMap { i in i + 1 < a.count ? Int(a[i + 1]) : nil } ?? 1
+            let at = cal.date(byAdding: .minute, value: lead, to: .now)!
             let c = cal.dateComponents([.hour, .minute], from: at)
             if let t = store.add(title: "Eslatma sinovi", day: at, minutes: c.hour! * 60 + c.minute!,
                                  isImportant: false, repeatRule: .none, reminder: .atTime) {

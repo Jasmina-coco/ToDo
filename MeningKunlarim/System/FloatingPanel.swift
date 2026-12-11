@@ -65,6 +65,7 @@ enum TaskPanel {
 
     static func show(_ target: SettingsTarget, baseDay: Date, model: AppModel, settings: AppSettings) {
         panel?.dismiss()
+        SettingsPanel.close()
         let size = CGSize(width: 460, height: 700)
         let p = FloatingPanel(size: size) {
             TaskSheet(target: target, baseDay: baseDay) { close() }
@@ -93,4 +94,34 @@ enum TaskPanel {
         y = min(max(y, screen.minY + 8), screen.maxY - size.height - 8)
         return CGRect(x: x, y: y, width: size.width, height: size.height)
     }
+}
+
+/// Settings in the same floating card, hanging past the window's left edge by the gear.
+@MainActor
+enum SettingsPanel {
+    private static var panel: FloatingPanel?
+
+    static func toggle(settings: AppSettings) {
+        if panel != nil { close(); return }
+        TaskPanel.close()
+        let size = CGSize(width: 460, height: 640)
+        let p = FloatingPanel(size: size) {
+            SettingsView(onClose: { close() })
+                .environment(settings)
+                .preferredColorScheme(.light)
+                .frame(width: size.width, height: size.height)
+        }
+        panel = p
+        let parent = NSApp.windows.first { $0.title == "ToDo" } ?? NSApp.keyWindow
+        let screen = (parent?.screen ?? NSScreen.main)?.visibleFrame ?? .zero
+        var frame = CGRect(x: screen.midX - size.width / 2, y: screen.midY - size.height / 2,
+                           width: size.width, height: size.height)
+        if let w = parent?.frame {
+            frame.origin.x = min(max(w.minX + 220, screen.minX + 8), screen.maxX - size.width - 8)
+            frame.origin.y = min(max(w.maxY - 70 - size.height, screen.minY + 8), screen.maxY - size.height - 8)
+        }
+        p.present(at: frame, over: parent)
+    }
+
+    static func close() { panel?.dismiss(); panel = nil }
 }

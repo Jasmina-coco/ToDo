@@ -103,6 +103,16 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    /// Settings › "Sinov eslatmasi": a real reminder in 5 seconds, for a made-up task.
+    func sendTest() {
+        let c = Calendar.uz.dateComponents([.hour, .minute], from: Date().addingTimeInterval(5))
+        let time = ReminderPlan.timeText(c.hour! * 60 + c.minute!)
+        center.add(UNNotificationRequest(identifier: "test-" + UUID().uuidString,
+                                         content: content(title: "⏰ " + L("Eslatma sinovi"),
+                                                          body: "\(L("Vaqti keldi")) · \(time)", taskID: UUID()),
+                                         trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)))
+    }
+
     /// Asks again in 10 minutes with the same text.
     func snooze(id: UUID, title: String, body: String) {
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(Self.snoozeMinutes * 60), repeats: false)

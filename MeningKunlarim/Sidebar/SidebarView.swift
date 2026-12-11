@@ -3,7 +3,7 @@ import KunlarimCore
 
 struct SidebarView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.openSettings) private var openSettings
+    @Environment(AppSettings.self) private var appSettings
 
     var body: some View {
         let summary = model.monthSummary(model.shownMonth)
@@ -18,7 +18,7 @@ struct SidebarView: View {
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                 Spacer()
-                Button { openSettings() } label: {
+                Button { SettingsPanel.toggle(settings: appSettings) } label: {
                     Image(systemName: "gearshape")
                         .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(Theme.muted)
