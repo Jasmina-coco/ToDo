@@ -94,8 +94,17 @@ struct StickerView: View {
 
         return VStack(alignment: .leading, spacing: 8) {
             VStack(spacing: 0) {
-                Text("ToDo").font(.custom(Self.hand, size: 34).bold()).foregroundStyle(ink)
-                Capsule().fill(ink).frame(width: 96, height: 2.5).rotationEffect(.degrees(-1.5))
+                HStack(spacing: 8) {
+                    Image("Logo")
+                        .resizable().interpolation(.high)
+                        .frame(width: 30, height: 30)
+                        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(.white.opacity(0.5), lineWidth: 1))
+                        .shadow(color: ink.opacity(0.25), radius: 2.5, y: 1.5)
+                        .rotationEffect(.degrees(-4))
+                    Text("ToDo").font(.custom(Self.hand, size: 34).bold()).foregroundStyle(ink)
+                }
+                Capsule().fill(ink).frame(width: 136, height: 2.5).rotationEffect(.degrees(-1.5))
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())

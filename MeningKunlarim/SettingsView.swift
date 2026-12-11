@@ -437,7 +437,12 @@ private struct StickerPreview: View {
     let colors: [Color]
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("ToDo").font(.custom("Noteworthy", size: 22).bold()).frame(maxWidth: .infinity)
+            HStack(spacing: 5) {
+                Image("Logo").resizable().interpolation(.high).frame(width: 18, height: 18)
+                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                Text("ToDo").font(.custom("Noteworthy", size: 22).bold())
+            }
+            .frame(maxWidth: .infinity)
             ForEach(["Kitob o'qish", "Sport", "Xarid"], id: \.self) { t in
                 HStack(spacing: 8) {
                     RoundedRectangle(cornerRadius: 2).strokeBorder(lineWidth: 1.5).frame(width: 12, height: 12)
