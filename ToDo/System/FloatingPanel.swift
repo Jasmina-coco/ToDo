@@ -101,13 +101,14 @@ enum TaskPanel {
 enum SettingsPanel {
     private static var panel: FloatingPanel?
 
-    static func toggle(settings: AppSettings) {
+    static func toggle(settings: AppSettings, sync: SyncCoordinator) {
         if panel != nil { close(); return }
         TaskPanel.close()
         let size = CGSize(width: 460, height: 640)
         let p = FloatingPanel(size: size) {
             SettingsView(onClose: { close() })
                 .environment(settings)
+                .environment(sync)
                 .preferredColorScheme(.light)
                 .frame(width: size.width, height: size.height)
         }

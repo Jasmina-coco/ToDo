@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import ToDoCore
+import ToDoCloud
 import UserNotifications
 
 /// Keeps ToDo running after its window is closed while the desktop sticker is on.
@@ -16,6 +17,7 @@ struct ToDoApp: App {
     let container: ModelContainer
     @State private var model: AppModel
     @State private var settings: AppSettings
+    @State private var sync: SyncCoordinator
 
     init() {
         #if DEBUG
@@ -30,14 +32,29 @@ struct ToDoApp: App {
         self.container = container
         var model = AppModel(store: TaskStore(context: container.mainContext))
         var demo = false
+        let config = CloudConfig.load(from: Bundle.main.url(forResource: "Supabase", withExtension: "plist"))
+        var account: AccountService?
+        var cursorPrefix = "todo.sync.cursor"
         #if DEBUG
         // `--demo`: in-memory demo data, never touches the real store or notifications.
-        if CommandLine.arguments.contains("--demo") { model = DebugSnapshot.demoModel(); demo = true }
+        if CommandLine.arguments.contains("--demo") {
+            model = DebugSnapshot.demoModel(); demo = true; account = AccountService(config: nil)
+        }
+        // `--sync-sandbox`: an empty in-memory store with its own sign-in — acts as a second Mac.
+        if CommandLine.arguments.contains("--sync-sandbox"), let store = try? TaskStore.inMemory() {
+            model = AppModel(store: store); demo = true
+            account = AccountService(config: config, storageKey: "todo.auth.sandbox")
+            cursorPrefix = "todo.sync.cursor.sandbox"
+        }
         #endif
         let settings = AppSettings()
+        let sync = SyncCoordinator(account: account ?? AccountService(config: config), model: model,
+                                   cursorPrefix: cursorPrefix)
         Self.wireSystem(model, settings: settings, notifications: !demo, demo: demo)
+        Self.wireSync(sync, model: model, notifications: !demo)
         _model = State(initialValue: model)
         _settings = State(initialValue: settings)
+        _sync = State(initialValue: sync)
     }
 
     /// Connects data changes to reminders and the Dock badge.
@@ -71,6 +88,16 @@ struct ToDoApp: App {
         }
     }
 
+    /// Local edits start a sync; data from another Mac refreshes reminders.
+    private static func wireSync(_ sync: SyncCoordinator, model: AppModel, notifications: Bool) {
+        model.onEdited = { sync.changed() }
+        sync.onRemoteChange = {
+            guard notifications else { return }
+            NotificationService.shared.resyncAll(model.store.allTasks().filter(model.store.needsReminder))
+        }
+        DispatchQueue.main.async { sync.start() }
+    }
+
     var body: some Scene {
         // A single main window: it always opens at launch and reopens from the Dock.
         Window("ToDo", id: "main") {
@@ -78,6 +105,7 @@ struct ToDoApp: App {
                 .id(settings.lang)  // rebuild every label when the language changes
                 .environment(model)
                 .environment(settings)
+                .environment(sync)
                 .preferredColorScheme(.light)
                 .modelContainer(container)
                 .task { await launchSetup() }
@@ -92,7 +120,7 @@ struct ToDoApp: App {
         .commands {
             // ⌘, opens the settings card (same floating panel as the task card).
             CommandGroup(replacing: .appSettings) {
-                Button(L("Sozlamalar") + "…") { SettingsPanel.toggle(settings: settings) }
+                Button(L("Sozlamalar") + "…") { SettingsPanel.toggle(settings: settings, sync: sync) }
                     .keyboardShortcut(",", modifiers: .command)
             }
         }

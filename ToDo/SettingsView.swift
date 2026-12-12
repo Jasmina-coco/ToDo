@@ -2,11 +2,13 @@ import SwiftUI
 import UserNotifications
 import ServiceManagement
 import ToDoCore
+import ToDoCloud
 
 /// Settings card (gear or ⌘,): grouped rows with coloured icons, each opening its own page
 /// inside the card — language, reminders and sound, keyboard keys, privacy.
 struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
+    @Environment(SyncCoordinator.self) private var sync
     @State private var style: UNAlertStyle?
     @State private var allowed = true
     @State private var page: Page?
@@ -14,7 +16,12 @@ struct SettingsView: View {
     @State private var atLogin = SMAppService.mainApp.status == .enabled
     var onClose: () -> Void = {}
 
-    enum Page: Hashable { case language, reminders, sticker, keys, privacy }
+    init(startPage: Page? = nil, onClose: @escaping () -> Void = {}) {
+        _page = State(initialValue: startPage)
+        self.onClose = onClose
+    }
+
+    enum Page: Hashable { case account, language, reminders, sticker, keys, privacy }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -84,6 +91,9 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 20) {
             if !allowed || style != .alert { reminderBanner }
 
+            group(L("Hisob")) {
+                row("person.crop.circle.fill", tint: 0x7C3AED, L("Hisob"), value: accountValue) { page = .account }
+            }
             group(L("Umumiy")) {
                 row("globe", tint: 0x3B82F6, L("Til"), value: settings.lang.nativeName) { page = .language }
                 divider
@@ -103,7 +113,7 @@ struct SettingsView: View {
                 UchqunView(mood: .happy, size: 46)
                 Text("ToDo · \(L("Versiya")) \(version)")
                     .font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.muted)
-                Text(L("Ma'lumotlar faqat shu Mac'da saqlanadi"))
+                Text(L(isSignedIn ? "Ma'lumotlar shu Mac'da va hisobingizda saqlanadi" : "Ma'lumotlar faqat shu Mac'da saqlanadi"))
                     .font(.system(size: 11)).foregroundStyle(Theme.muted.opacity(0.8))
             }
             .frame(maxWidth: .infinity)
@@ -142,6 +152,7 @@ struct SettingsView: View {
 
     private func title(_ p: Page) -> String {
         switch p {
+        case .account: return L("Hisob")
         case .language: return L("Til")
         case .reminders: return L("Eslatmalar va ovoz")
         case .sticker: return L("Ish stoli stikeri")
@@ -153,6 +164,7 @@ struct SettingsView: View {
     @ViewBuilder
     private func detail(_ p: Page) -> some View {
         switch p {
+        case .account: AccountPage()
         case .language: languagePage
         case .reminders: remindersPage
         case .sticker: stickerPage
@@ -342,6 +354,19 @@ struct SettingsView: View {
     }
 
     // MARK: Building blocks
+
+    private var isSignedIn: Bool {
+        if case .signedIn = sync.account.state { return true }
+        return false
+    }
+
+    private var accountValue: String {
+        switch sync.account.state {
+        case .signedIn(let email): return email
+        case .unavailable: return L("Bulut sozlanmagan")
+        default: return L("Kirilmagan")
+        }
+    }
 
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"

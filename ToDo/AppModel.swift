@@ -15,17 +15,26 @@ final class AppModel {
     var remindersTemporary = false
     /// Called after any data change (Dock badge).
     var onChange: (() -> Void)?
+    /// Called after the user changed data here (tasks, ticks or notes) — starts a sync.
+    var onEdited: (() -> Void)?
     /// Called after a task is added or edited (reminder scheduling).
     var onTaskSaved: ((TaskItem) -> Void)?
     /// Called just before a task is deleted, with its id.
     var onTaskDeleted: ((UUID) -> Void)?
 
     /// Re-render date-relative labels ("Bugun") and refresh the badge, e.g. at midnight.
-    func dayChanged() { changed() }
+    func dayChanged() { reloadAfterSync() }
 
     init(store: TaskStore) { self.store = store }
 
     private func changed() {
+        revision += 1
+        onChange?()
+        onEdited?()
+    }
+
+    /// Data arrived from another Mac: redraw and refresh the badge, without starting another sync.
+    func reloadAfterSync() {
         revision += 1
         onChange?()
     }
@@ -82,5 +91,5 @@ final class AppModel {
     func toggle(_ t: TaskItem, on day: Date) { store.toggle(t, on: day); onTaskSaved?(t); changed() }
     func markDone(_ t: TaskItem, on day: Date) { store.markDone(t, on: day); onTaskSaved?(t); changed() }
     func delete(_ t: TaskItem) { onTaskDeleted?(t.id); store.delete(t); changed() }
-    func setNote(_ text: String, for day: Date) { store.setNote(text, for: day) }
+    func setNote(_ text: String, for day: Date) { store.setNote(text, for: day); onEdited?() }
 }

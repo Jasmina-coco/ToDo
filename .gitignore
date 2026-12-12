@@ -7,3 +7,4 @@ xcuserdata/
 .DS_Store
 *.xcuserstate
 Config/Supabase.plist
+ToDo/Supabase.plist

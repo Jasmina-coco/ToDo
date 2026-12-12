@@ -1,6 +1,7 @@
 #if DEBUG
 import SwiftUI
 import ToDoCore
+import ToDoCloud
 
 /// Debug-only: `ToDo --snapshot <path.png>` renders the main window with demo
 /// data from an in-memory store into a PNG and quits. Used to check the UI without
@@ -42,7 +43,27 @@ enum DebugSnapshot {
     static func render(to path: String) {
         let model = demoModel()
         model.remindersBlocked = CommandLine.arguments.contains("--blocked")
-        let view = RootView().environment(model).frame(width: 1280, height: 820)
+        let sync = SyncCoordinator(account: AccountService(config: nil), model: model)
+        let args = CommandLine.arguments
+        // `--account <state>`: render Settings › Hisob instead (unavailable, out, code, in, error).
+        let view: AnyView
+        if let i = args.firstIndex(of: "--account"), i + 1 < args.count {
+            let a = AccountService(config: CloudConfig(url: URL(string: "https://example.supabase.co")!,
+                                                       publishableKey: "k"), storageKey: "todo.auth.snapshot")
+            switch args[i + 1] {
+            case "unavailable": a.debugShow(.unavailable)
+            case "code": a.debugShow(.codeSent(email: "ali@example.com"))
+            case "error": a.debugShow(.codeSent(email: "ali@example.com"), error: "Kod noto'g'ri yoki eskirgan")
+            case "in": a.debugShow(.signedIn(email: "ali@example.com"))
+            default: a.debugShow(.signedOut)
+            }
+            let s = SyncCoordinator(account: a, model: model)
+            view = AnyView(SettingsView(startPage: .account).environment(AppSettings()).environment(s)
+                .frame(width: 460, height: 640))
+        } else {
+            view = AnyView(RootView().environment(model).environment(AppSettings()).environment(sync)
+                .frame(width: 1280, height: 820))
+        }
         let renderer = ImageRenderer(content: view)
         renderer.scale = 1
         if let img = renderer.nsImage, let tiff = img.tiffRepresentation,

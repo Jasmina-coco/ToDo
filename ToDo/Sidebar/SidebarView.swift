@@ -4,6 +4,7 @@ import ToDoCore
 struct SidebarView: View {
     @Environment(AppModel.self) private var model
     @Environment(AppSettings.self) private var appSettings
+    @Environment(SyncCoordinator.self) private var sync
 
     var body: some View {
         let summary = model.monthSummary(model.shownMonth)
@@ -20,7 +21,7 @@ struct SidebarView: View {
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                 Spacer()
-                Button { SettingsPanel.toggle(settings: appSettings) } label: {
+                Button { SettingsPanel.toggle(settings: appSettings, sync: sync) } label: {
                     Image(systemName: "gearshape")
                         .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(Theme.muted)

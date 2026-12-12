@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		AA000000000000000000000D /* ToDoCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA000000000000000000000B /* ToDoCore */; };
+		AA000000000000000000001D /* ToDoCloud in Frameworks */ = {isa = PBXBuildFile; productRef = AA000000000000000000001B /* ToDoCloud */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,6 +29,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA000000000000000000000D /* ToDoCore in Frameworks */,
+				AA000000000000000000001D /* ToDoCloud in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -71,6 +73,7 @@
 			name = ToDo;
 			packageProductDependencies = (
 				AA000000000000000000000B /* ToDoCore */,
+				AA000000000000000000001B /* ToDoCloud */,
 			);
 			productName = ToDo;
 			productReference = AA0000000000000000000005 /* ToDo.app */;
@@ -275,6 +278,10 @@
 		AA000000000000000000000B /* ToDoCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ToDoCore;
+		};
+		AA000000000000000000001B /* ToDoCloud */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ToDoCloud;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

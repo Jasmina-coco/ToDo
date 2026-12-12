@@ -70,6 +70,11 @@ public final class AccountService {
         }
     }
 
+    #if DEBUG
+    /// Debug snapshots only: show a given state without a network.
+    public func debugShow(_ state: State, error: String? = nil) { self.state = state; errorKey = error }
+    #endif
+
     /// Back to the email field, e.g. to fix a typo.
     public func startOver() { state = client == nil ? .unavailable : .signedOut; errorKey = nil }
 

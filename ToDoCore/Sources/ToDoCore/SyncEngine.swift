@@ -20,6 +20,14 @@ public final class SyncEngine {
         set { defaults.set(newValue, forKey: cursorKey) }
     }
 
+    /// Send everything on this Mac again, e.g. the first time a (different) account signs in.
+    public func markAllDirty() {
+        store.allTasksIncludingDeleted().forEach { $0.dirty = true }
+        store.allCompletions().forEach { $0.dirty = true }
+        store.allNotes().forEach { $0.dirty = true }
+        try? store.context.save()
+    }
+
     /// Forget the pull position, e.g. after signing in to another account.
     public func resetCursor() { defaults.removeObject(forKey: cursorKey) }
 
@@ -90,6 +98,10 @@ public final class SyncEngine {
     }
 
     private func push() async throws {
+        // Records saved before sync existed carry no time yet; give them one so they win over nothing.
+        for t in store.allTasksIncludingDeleted() where t.dirty && t.updatedAt == .distantPast { t.updatedAt = .now }
+        for c in store.allCompletions() where c.dirty && c.updatedAt == .distantPast { c.updatedAt = .now }
+        for n in store.allNotes() where n.dirty && n.updatedAt == .distantPast { n.updatedAt = .now }
         let tasks = store.allTasksIncludingDeleted().filter(\.dirty).map { ($0, $0.updatedAt) }
         let completions = store.allCompletions().filter(\.dirty).map { ($0, $0.updatedAt) }
         let notes = store.allNotes().filter(\.dirty).map { ($0, $0.updatedAt) }

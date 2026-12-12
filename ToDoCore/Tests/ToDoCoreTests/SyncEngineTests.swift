@@ -114,4 +114,22 @@ struct SyncEngineTests {
         try await engineA.syncOnce()
         #expect(!t.dirty)
     }
+
+    @Test func legacyRecordGetsARealTimestamp() async throws {
+        let t = add(a, "Eski")
+        t.updatedAt = .distantPast
+        try await engineA.syncOnce()
+        let sent = try #require(server.tasks[t.id]?.row)
+        #expect(sent.clientUpdatedAt > Date(timeIntervalSinceNow: -60))
+    }
+
+    @Test func markAllDirtyResendsEverything() async throws {
+        let t = add(a, "Kitob")
+        a.setNote("salom", for: today)
+        try await engineA.syncOnce()
+        server.tasks = [:]; server.notes = [:]
+        engineA.markAllDirty()
+        try await engineA.syncOnce()
+        #expect(server.tasks[t.id] != nil && server.notes.count == 1)
+    }
 }
