@@ -66,3 +66,12 @@ struct AccountServiceTests {
         #expect(AccountService.normalized(" Ali@Mail.UZ ") == "ali@mail.uz")
     }
 }
+
+struct CursorFilterTests {
+    @Test func filterValueIsAFullTimestamp() {
+        let d = Date(timeIntervalSince1970: 1_797_000_000.5)
+        let s = SupabaseBackend.filterValue(d)
+        #expect(s.hasPrefix("2026-") && s.contains("T") && s.hasSuffix("Z"))
+        #expect(s.contains(".500"))
+    }
+}

@@ -1,16 +1,21 @@
 -- ToDo: tables for syncing tasks between Macs.
 -- Run in Supabase › SQL Editor. Safe to run again.
 
+-- Stamps server time on every write, and keeps the newest copy: a copy older than the one
+-- already stored (by the Mac's own clock) is ignored, so a late, stale upload cannot win.
 create or replace function public.todo_touch_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = '' as $$
 begin
+  if tg_op = 'UPDATE' and new.client_updated_at < old.client_updated_at then
+    return null;
+  end if;
   new.updated_at := clock_timestamp();
   return new;
 end $$;
 
 -- Tasks -----------------------------------------------------------------
 create table if not exists public.tasks (
-  id                uuid primary key,
+  id                uuid not null,
   user_id           uuid not null default auth.uid() references auth.users on delete cascade,
   title             text not null,
   day               text not null,
@@ -24,7 +29,8 @@ create table if not exists public.tasks (
   created_at        timestamptz not null default now(),
   deleted           boolean not null default false,
   client_updated_at timestamptz not null,
-  updated_at        timestamptz not null default clock_timestamp()
+  updated_at        timestamptz not null default clock_timestamp(),
+  primary key (user_id, id)
 );
 create index if not exists tasks_user_updated on public.tasks (user_id, updated_at);
 

@@ -23,6 +23,11 @@ public final class SupabaseBackend: SyncBackend {
 
     public init(client: SupabaseClient) { self.client = client }
 
+    /// A full UTC timestamp with milliseconds, e.g. 2026-12-11T08:00:00.123Z, as Postgres expects.
+    static func filterValue(_ date: Date) -> String {
+        date.ISO8601Format(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
+    }
+
     public func pull(since: Date?) async throws -> PullResult {
         let from = since.map { $0.addingTimeInterval(-Self.overlap) }
         let t: [Stamped<TaskRow>] = try await all("tasks", after: from)
@@ -38,7 +43,7 @@ public final class SupabaseBackend: SyncBackend {
         var last = after
         while true {
             var q = client.from(table).select()
-            if let last { q = q.gt("updated_at", value: last.ISO8601Format(.iso8601.time(includingFractionalSeconds: true))) }
+            if let last { q = q.gt("updated_at", value: Self.filterValue(last)) }
             let rows: [Stamped<Row>] = try await q.order("updated_at").limit(Self.page).execute().value
             out += rows
             guard rows.count == Self.page, let newest = rows.last?.updatedAt else { return out }
@@ -47,7 +52,7 @@ public final class SupabaseBackend: SyncBackend {
     }
 
     public func push(tasks: [TaskRow], completions: [CompletionRow], notes: [NoteRow]) async throws {
-        if !tasks.isEmpty { try await client.from("tasks").upsert(tasks, onConflict: "id").execute() }
+        if !tasks.isEmpty { try await client.from("tasks").upsert(tasks, onConflict: "user_id,id").execute() }
         if !completions.isEmpty {
             try await client.from("completions").upsert(completions, onConflict: "user_id,task_id,day").execute()
         }
