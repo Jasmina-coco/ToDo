@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jasmina-coco.github.io/ToDo/sitemap.xml

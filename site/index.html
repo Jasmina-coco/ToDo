@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToDo — Mac uchun kundalik rejalashtiruvchi (kalendar, eslatma, kun daftari)</title>
+<meta name="description" content="ToDo — Mac uchun bepul va ochiq kodli kundalik ishlar ilovasi: kalendar, ovozli eslatmalar, kun daftari, ish stoli stikeri va Mac'lar o'rtasida sinxronlash. O'zbek, rus va ingliz tillarida.">
+<meta name="keywords" content="ToDo, Mac, macOS, todo list, kundalik reja, vazifalar, eslatma, kalendar, o'zbekcha ilova, Jasmina-coco">
+<link rel="canonical" href="https://jasmina-coco.github.io/ToDo/">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ToDo — Mac uchun kundalik rejalashtiruvchi">
+<meta property="og:description" content="Kalendar, eslatma va kun daftari bir oynada. Bepul va ochiq kodli.">
+<meta property="og:url" content="https://jasmina-coco.github.io/ToDo/">
+<meta property="og:image" content="https://jasmina-coco.github.io/ToDo/screenshot.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ToDo","operatingSystem":"macOS 15+","applicationCategory":"ProductivityApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/Jasmina-coco/ToDo/releases/latest/download/ToDo.dmg","author":{"@type":"Person","name":"Jasmina","url":"https://github.com/Jasmina-coco"},"inLanguage":["uz","ru","en"],"license":"https://opensource.org/licenses/MIT"}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum:#2A1F3D;      /* ink */
+  --plum-2:#5B4D72;    /* secondary ink */
+  --violet:#7C3AED;
+  --violet-2:#A78BFA;
+  --pink:#EC4899;
+  --pink-wash:#FDE7F2;
+  --amber:#F5A524;     /* "hammasi bajarilgan" nuqtasi */
+  --paper:#FFFDF8;
+  --line:#EDE6F7;
+  --margin:#F4B8D4;
+  --hand:"Caveat",cursive;
+  --sans:"Bricolage Grotesque",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--plum);background:var(--paper);
+  font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--violet)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px;border-radius:6px}
+img{max-width:100%;height:auto;display:block}
+.wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
+
+/* ---------- top bar ---------- */
+.bar{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 0}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.25rem;text-decoration:none;color:var(--plum)}
+.brand img{width:36px;height:36px;border-radius:9px}
+.bar nav{display:flex;gap:1.5rem;align-items:center}
+.bar nav a{color:var(--plum-2);text-decoration:none;font-weight:500}
+.bar nav a:hover{color:var(--violet)}
+@media (max-width:640px){.bar nav a:not(.gh){display:none}}
+
+/* ---------- hero: a notebook page ---------- */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:3.5rem;align-items:center;padding:3.5rem 0 5rem}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:2.5rem;padding-top:1.5rem}}
+h1{font-size:clamp(2.6rem,6.4vw,5rem);line-height:.98;letter-spacing:-.035em;font-weight:800;margin:0 0 1.25rem;
+  font-variation-settings:"opsz" 96}
+.lede{font-size:1.2rem;color:var(--plum-2);max-width:34ch;margin:0 0 2rem}
+.cta{display:flex;flex-wrap:wrap;gap:.9rem;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:.55rem;padding:.95rem 1.4rem;border-radius:999px;font-weight:700;
+  text-decoration:none;font-size:1.02rem;border:2px solid transparent;cursor:pointer;font-family:inherit}
+.btn-main{background:linear-gradient(120deg,var(--violet),var(--pink));color:#fff;box-shadow:0 10px 24px -10px rgba(124,58,237,.7)}
+.btn-main:hover{filter:brightness(1.07)}
+.btn-ghost{color:var(--plum);border-color:var(--line);background:#fff}
+.btn-ghost:hover{border-color:var(--violet-2)}
+.meta{margin-top:1.1rem;font-size:.93rem;color:var(--plum-2)}
+
+/* the interactive day page */
+.page{position:relative;background:
+   linear-gradient(90deg,transparent 54px,var(--margin) 54px,var(--margin) 56px,transparent 56px),
+   repeating-linear-gradient(#fff 0 39px,var(--line) 39px 40px);
+  border-radius:20px;padding:1.6rem 1.6rem 1.8rem 76px;
+  box-shadow:0 1px 0 #fff inset,0 30px 60px -30px rgba(42,31,61,.35),0 0 0 1px #EFE8F8;
+  transform:rotate(1.2deg)}
+.page::before{content:"";position:absolute;top:-14px;left:50%;width:120px;height:28px;margin-left:-60px;
+  background:rgba(236,72,153,.22);transform:rotate(-3deg);border-radius:3px}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.5rem}
+.page-date{font-family:var(--hand);font-size:2.1rem;line-height:1;font-weight:700}
+.page-date small{display:block;font-family:var(--sans);font-size:.85rem;color:var(--violet);font-weight:500;margin-bottom:.3rem}
+.gauge{position:relative;width:104px;height:62px;flex:none}
+.gauge svg{overflow:visible}
+.gauge .track{stroke:#EDE6FB}
+.gauge .fill{stroke:url(#g);transition:stroke-dashoffset .6s cubic-bezier(.3,1.4,.5,1)}
+.gauge b{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font-size:1.25rem;color:var(--violet);font-weight:800}
+.tasks{list-style:none;margin:0;padding:0}
+.tasks li{height:40px;display:flex;align-items:center}
+.task{all:unset;display:flex;align-items:center;gap:.8rem;cursor:pointer;width:100%;font-size:1.05rem;border-radius:8px}
+.task .box{width:22px;height:22px;border-radius:50%;border:2px solid #CFC4E3;flex:none;display:grid;place-items:center;
+  transition:background .2s,border-color .2s,transform .15s}
+.task:hover .box{border-color:var(--violet)}
+.task:active .box{transform:scale(.85)}
+.task .t{flex:1}
+.task time{font-size:.88rem;color:var(--plum-2);font-variant-numeric:tabular-nums}
+.task[aria-checked="true"] .box{background:var(--violet);border-color:var(--violet)}
+.task[aria-checked="true"] .box::after{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
+.task[aria-checked="true"] .t{text-decoration:line-through;text-decoration-color:var(--pink);text-decoration-thickness:2px;color:var(--plum-2)}
+.uchqun-row{display:flex;align-items:center;gap:.9rem;margin-top:1rem}
+.say{font-family:var(--hand);font-size:1.6rem;color:var(--violet);line-height:1}
+.uchqun{width:58px;height:58px;flex:none}
+.uchqun.jump{animation:jump .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes jump{30%{transform:translateY(-18px) scale(1.05,.95)}60%{transform:translateY(0) scale(1.08,.9)}}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:spark .8s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.hint{font-family:var(--hand);font-size:1.35rem;color:var(--pink);position:absolute;right:-6px;bottom:-46px;transform:rotate(-4deg)}
+@media (max-width:900px){.page{transform:none}.hint{position:static;display:block;margin-top:.8rem;text-align:right}}
+
+/* ---------- screenshot ---------- */
+.shot{padding:1rem 0 5rem}
+.window{border-radius:16px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(42,31,61,.45),0 0 0 1px #E9E1F5;background:#fff}
+.caption{font-family:var(--hand);font-size:1.5rem;color:var(--plum-2);text-align:center;margin-top:1.2rem}
+
+/* ---------- the week: features as days ---------- */
+.week{padding:2rem 0 5rem}
+h2{font-size:clamp(1.9rem,3.6vw,2.8rem);letter-spacing:-.025em;line-height:1.05;margin:0 0 .8rem;font-weight:800}
+.sub{color:var(--plum-2);max-width:52ch;margin:0 0 2.5rem}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+@media (max-width:1000px){.days{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.days{grid-template-columns:1fr}}
+.day{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:1rem 1rem 1.2rem;display:flex;flex-direction:column;gap:.55rem}
+.day .d{display:flex;align-items:baseline;justify-content:space-between;font-weight:700;color:var(--plum-2);font-size:.95rem}
+.day .d span{font-size:1.6rem;color:var(--plum);font-weight:800;letter-spacing:-.02em}
+.day .dot{width:7px;height:7px;border-radius:50%;background:var(--violet);margin-top:-.1rem}
+.day.done .dot{background:var(--amber)}
+.day h3{margin:.3rem 0 0;font-size:1.08rem;line-height:1.2}
+.day p{margin:0;font-size:.95rem;color:var(--plum-2);line-height:1.5}
+.day.weekend{background:var(--pink-wash);border-color:#F8CDE2}
+.day.weekend .d,.day.weekend .d span{color:var(--pink)}
+.day .emo{font-size:1.7rem;line-height:1}
+
+/* ---------- install ---------- */
+.install{padding:1rem 0 5rem}
+.install-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:1.25rem}
+@media (max-width:900px){.install-grid{grid-template-columns:1fr}}
+.panel{border-radius:22px;padding:1.8rem}
+.term{background:var(--plum);color:#EDE6FB}
+.term h3,.dmg h3{margin:0 0 .4rem;font-size:1.25rem}
+.term p{color:#CFC4E3;margin:0 0 1.2rem}
+.cmd{display:flex;align-items:center;gap:.6rem;background:#1E1630;border-radius:14px;padding:.9rem .9rem .9rem 1.1rem}
+.cmd code{flex:1;font:500 .92rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;overflow-x:auto;white-space:nowrap}
+.cmd code::before{content:"$ ";color:var(--violet-2)}
+.copy{all:unset;cursor:pointer;background:var(--violet);color:#fff;font-weight:700;font-size:.9rem;padding:.55rem .95rem;border-radius:10px;flex:none}
+.copy:hover{background:#8B5CF6}
+.term small{display:block;margin-top:1rem;color:#A99BC3;font-size:.9rem}
+.term small a{color:var(--violet-2)}
+.dmg{background:#fff;border:1.5px solid var(--line)}
+.dmg ol{margin:.8rem 0 1.4rem;padding-left:1.2rem;color:var(--plum-2)}
+.dmg ol li{margin:.35rem 0}
+.req{margin-top:1.4rem;color:var(--plum-2);font-size:.95rem}
+
+/* ---------- faq ---------- */
+.faq{padding:1rem 0 5rem;max-width:760px}
+details{border-bottom:1.5px solid var(--line);padding:1rem 0}
+summary{cursor:pointer;font-weight:700;font-size:1.1rem;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+summary::after{content:"+";color:var(--violet);font-size:1.5rem;line-height:1;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+summary::-webkit-details-marker{display:none}
+details p{color:var(--plum-2);margin:.7rem 0 0}
+
+/* ---------- footer ---------- */
+footer{border-top:1.5px solid var(--line);padding:2.2rem 0 3rem;color:var(--plum-2);font-size:.95rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;align-items:center}
+.en{font-size:.92rem;color:var(--plum-2);max-width:70ch;margin:0 0 4rem}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="wrap bar">
+  <a class="brand" href="#"><img src="icon.png" alt="" width="36" height="36">ToDo</a>
+  <nav aria-label="Asosiy">
+    <a href="#hafta">Imkoniyatlar</a>
+    <a href="#ornatish">O'rnatish</a>
+    <a href="#savollar">Savollar</a>
+    <a class="gh" href="https://github.com/Jasmina-coco/ToDo">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<section class="wrap hero">
+  <div>
+    <h1>Kuningiz bitta varaqda.</h1>
+    <p class="lede">ToDo — Mac uchun kundalik ishlar ilovasi. Kalendar, o'z vaqtida eslatma va har kun uchun daftar varag'i. Bepul, ochiq kodli, o'zbek tilida.</p>
+    <div class="cta">
+      <a class="btn btn-main" href="#ornatish">Mac uchun yuklab olish</a>
+      <a class="btn btn-ghost" href="https://github.com/Jasmina-coco/ToDo">Kodni ko'rish</a>
+    </div>
+    <p class="meta">macOS 15 yoki yangiroq · Apple Silicon va Intel · 9 MB</p>
+  </div>
+
+  <div class="page" id="demo">
+    <div class="page-head">
+      <div class="page-date"><small id="weekday">Bugun</small><span id="today">12-dekabr</span></div>
+      <div class="gauge" aria-hidden="true">
+        <svg viewBox="0 0 104 58" width="104" height="58">
+          <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs>
+          <path class="track" d="M8 52 A44 44 0 0 1 96 52" fill="none" stroke-width="10" stroke-linecap="round"/>
+          <path class="fill" id="arc" d="M8 52 A44 44 0 0 1 96 52" fill="none" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="75"/>
+        </svg>
+        <b id="count">1/4</b>
+      </div>
+    </div>
+    <ul class="tasks" id="tasks">
+      <li><button class="task" role="checkbox" aria-checked="true"><span class="box"></span><span class="t">🏃 Ertalabki mashq</span><time>07:30</time></button></li>
+      <li><button class="task" role="checkbox" aria-checked="false"><span class="box"></span><span class="t">💊 Dori ichish</span><time>08:00</time></button></li>
+      <li><button class="task" role="checkbox" aria-checked="false"><span class="box"></span><span class="t">📄 Hisobotni yuborish</span><time>14:00</time></button></li>
+      <li><button class="task" role="checkbox" aria-checked="false"><span class="box"></span><span class="t">📖 Kitob o'qish</span><time>21:00</time></button></li>
+    </ul>
+    <div class="uchqun-row">
+      <svg class="uchqun" id="uchqun" viewBox="0 0 60 60" aria-hidden="true">
+        <defs><radialGradient id="b" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#C4B5FD"/><stop offset=".55" stop-color="#8B5CF6"/><stop offset="1" stop-color="#6D28D9"/></radialGradient></defs>
+        <ellipse cx="30" cy="56" rx="15" ry="3" fill="#E9E1F5"/>
+        <path d="M30 6c13 0 22 10 22 23s-8 22-22 22S8 42 8 29 17 6 30 6z" fill="url(#b)"/>
+        <circle cx="22" cy="27" r="3" fill="#2A1F3D"/><circle cx="38" cy="27" r="3" fill="#2A1F3D"/>
+        <circle cx="17" cy="34" r="3.4" fill="#F9A8D4" opacity=".8"/><circle cx="43" cy="34" r="3.4" fill="#F9A8D4" opacity=".8"/>
+        <path id="mouth" d="M26 36 q4 3 8 0" stroke="#2A1F3D" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span class="say" id="say" aria-live="polite">Yaxshi boshlanish</span>
+    </div>
+    <span class="hint">belgilab ko'ring ↑</span>
+  </div>
+</section>
+
+<section class="wrap shot" aria-label="Ilova ko'rinishi">
+  <div class="window"><img src="screenshot.png" width="2560" height="1640" alt="ToDo oynasi: chapda oylik kalendar, o'ngda bugungi vazifalar ro'yxati, yarim aylana ko'rsatkich va chiziqli kun daftari" loading="lazy"></div>
+  <p class="caption">Chapda kalendar, o'ngda bugungi kun. Hammasi shu.</p>
+</section>
+
+<section class="wrap week" id="hafta">
+  <h2>Bir haftalik ishga yetadigan narsa</h2>
+  <p class="sub">Ilovadagi kalendar kabi: har kunda bitta imkoniyat. Dam olish kunlari bu yerda ham pushti.</p>
+  <div class="days">
+    <article class="day done"><div class="d">Du <span>1</span></div><i class="dot"></i><div class="emo">📅</div><h3>Kalendar</h3><p>Vazifasi bor kunlar nuqta bilan belgilanadi, hammasi bajarilgan kun sariq nuqta oladi.</p></article>
+    <article class="day"><div class="d">Se <span>2</span></div><i class="dot"></i><div class="emo">✅</div><h3>Vazifalar</h3><p>Vaqt, ikonka, rang va "Muhim" belgisi. Har kuni yoki har hafta takrorlansin desangiz ham bo'ladi.</p></article>
+    <article class="day done"><div class="d">Ch <span>3</span></div><i class="dot"></i><div class="emo">⏰</div><h3>Eslatmalar</h3><p>Vaqti kelganda quvnoq ovoz chalinadi — ilova yopiq bo'lsa ham. "Bajarildi" yoki "10 daqiqadan keyin".</p></article>
+    <article class="day"><div class="d">Pa <span>4</span></div><i class="dot"></i><div class="emo">📓</div><h3>Kun daftari</h3><p>Har kunning chiziqli varag'i. Xayolingizdagini yozing, o'zi saqlanadi.</p></article>
+    <article class="day done"><div class="d">Ju <span>5</span></div><i class="dot"></i><div class="emo">🟣</div><h3>Uchqun</h3><p>Kun qancha bajarilganini ko'rsatadigan yarim aylana va kayfiyati o'zgaradigan kichik do'st.</p></article>
+    <article class="day weekend"><div class="d">Sh <span>6</span></div><div class="emo">🗒️</div><h3>Ish stoli stikeri</h3><p>Bugungi ro'yxat ish stolida turadi. U yerdan belgilaysiz va yangi vazifa yozasiz.</p></article>
+    <article class="day weekend"><div class="d">Ya <span>7</span></div><div class="emo">☁️</div><h3>Hamma Mac'da</h3><p>Email bilan kirsangiz, vazifalar boshqa Mac'laringizda ham bir xil. Kirmasangiz — internetsiz ishlaydi.</p></article>
+  </div>
+</section>
+
+<section class="wrap install" id="ornatish">
+  <h2>O'rnatish</h2>
+  <p class="sub">Ikki yo'l bor. Birinchisi tezroq va hech qanday ogohlantirish chiqarmaydi.</p>
+  <div class="install-grid">
+    <div class="panel term">
+      <h3>Bitta buyruq bilan</h3>
+      <p>Terminal'ni oching (⌘ + Probel, "Terminal"), qatorni qo'ying va Enter bosing. ToDo yuklanadi, tekshiriladi, o'rnatiladi va ochiladi.</p>
+      <div class="cmd"><code id="cmd">curl -fsSL https://raw.githubusercontent.com/Jasmina-coco/ToDo/main/install.sh | sh</code><button class="copy" id="copy" type="button">Nusxalash</button></div>
+      <small>Yangilash uchun ham shu buyruq. Skript nima qilishini <a href="https://github.com/Jasmina-coco/ToDo/blob/main/install.sh">install.sh</a> faylida ko'rasiz.</small>
+    </div>
+    <div class="panel dmg">
+      <h3>.dmg fayl orqali</h3>
+      <ol>
+        <li>Faylni yuklab oling va oching.</li>
+        <li>ToDo'ni Applications papkasiga sudrang.</li>
+        <li>Birinchi ochishda: Tizim sozlamalari → Maxfiylik va xavfsizlik → "Baribir ochish".</li>
+      </ol>
+      <a class="btn btn-ghost" href="https://github.com/Jasmina-coco/ToDo/releases/latest/download/ToDo.dmg">ToDo.dmg ni yuklab olish</a>
+    </div>
+  </div>
+  <p class="req">Kerak bo'ladi: macOS 15 Sequoia yoki yangiroq. Apple Silicon va Intel Mac'larda ishlaydi.</p>
+</section>
+
+<section class="wrap faq" id="savollar">
+  <h2>Savollar</h2>
+  <details><summary>ToDo bepulmi?</summary><p>Ha. Butunlay bepul, reklamasiz va MIT litsenziyasi ostida ochiq kodli.</p></details>
+  <details><summary>Nega .dmg ochilganda macOS ogohlantiradi?</summary><p>ToDo hali Apple'ning pullik dasturchi sertifikati bilan imzolanmagan. Bu ilova xavfli degani emas — butun kodi GitHub'da ochiq. Terminal buyrug'i bilan o'rnatsangiz, ogohlantirish chiqmaydi.</p></details>
+  <details><summary>Internetsiz ishlaydimi?</summary><p>Ha. Hamma narsa Mac'ingizda saqlanadi. Hisobga kirgan bo'lsangiz, internet qaytganda o'zi sinxronlanadi.</p></details>
+  <details><summary>Ma'lumotlarim qayerda saqlanadi?</summary><p>Mac'ingizda. Email bilan kirsangiz, nusxasi himoyalangan serverda turadi va uni faqat siz ko'rasiz. Kuzatuv yoki analitika yo'q.</p></details>
+  <details><summary>Qaysi tillarda?</summary><p>O'zbekcha, ruscha va inglizcha. Tilni Sozlamalardan bir bosishda almashtirasiz.</p></details>
+</section>
+
+<p class="wrap en" lang="en"><strong>In English:</strong> ToDo is a free, open-source daily planner for macOS 15+. A month calendar, timed tasks with reminders that ring even when the app is closed, a lined notebook page for every day, a desktop sticker, and optional sync across your Macs. Available in Uzbek, Russian and English.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Jasmina · MIT litsenziya</span>
+    <span><a href="https://github.com/Jasmina-coco/ToDo">GitHub</a> · <a href="https://github.com/Jasmina-coco/ToDo/issues">Taklif yoki xato yozish</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const months = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
+  const days = ["yakshanba","dushanba","seshanba","chorshanba","payshanba","juma","shanba"];
+  const now = new Date();
+  document.getElementById("today").textContent = now.getDate() + "-" + months[now.getMonth()];
+  document.getElementById("weekday").textContent = "Bugun · " + days[now.getDay()];
+
+  const tasks = [...document.querySelectorAll(".task")];
+  const arc = document.getElementById("arc"), count = document.getElementById("count");
+  const say = document.getElementById("say"), uchqun = document.getElementById("uchqun"), mouth = document.getElementById("mouth");
+  const calm = reduce => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function render(celebrate){
+    const done = tasks.filter(t => t.getAttribute("aria-checked") === "true").length, all = tasks.length;
+    arc.style.strokeDashoffset = 100 - done / all * 100;
+    count.textContent = done + "/" + all;
+    say.textContent = done === 0 ? "Bo'sh varaq, boshlaymizmi?" : done === all ? "Kun yopildi. Zo'r!" : done >= all - 1 ? "Ozgina qoldi" : "Yaxshi boshlanish";
+    mouth.setAttribute("d", done === all ? "M24 35 q6 7 12 0" : done === 0 ? "M27 37 h6" : "M26 36 q4 3 8 0");
+    if (celebrate && done === all && !calm()) {
+      uchqun.classList.remove("jump"); void uchqun.offsetWidth; uchqun.classList.add("jump");
+      const page = document.getElementById("demo"), r = uchqun.getBoundingClientRect(), p = page.getBoundingClientRect();
+      for (let i = 0; i < 12; i++) {
+        const s = document.createElement("i"); s.className = "spark";
+        s.style.left = (r.left - p.left + 29) + "px"; s.style.top = (r.top - p.top + 25) + "px";
+        s.style.background = ["#7C3AED","#EC4899","#F5A524","#A78BFA"][i % 4];
+        const a = i / 12 * Math.PI * 2; s.style.setProperty("--dx", Math.cos(a) * 60 + "px"); s.style.setProperty("--dy", Math.sin(a) * 50 - 20 + "px");
+        page.appendChild(s); setTimeout(() => s.remove(), 900);
+      }
+    }
+  }
+  tasks.forEach(t => t.addEventListener("click", () => {
+    t.setAttribute("aria-checked", t.getAttribute("aria-checked") === "true" ? "false" : "true");
+    render(true);
+  }));
+  render(false);
+
+  const copy = document.getElementById("copy");
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("cmd").textContent); copy.textContent = "Nusxalandi"; }
+    catch { copy.textContent = "Qo'lda nusxalang"; }
+    setTimeout(() => copy.textContent = "Nusxalash", 2000);
+  });
+})();
+</script>
+</body>
+</html>
