@@ -45,21 +45,33 @@ xohlasangiz email bilan kirib, vazifalaringizni boshqa Mac'larda ham ko'rasiz.
 
 **Talablar:** macOS 15 Sequoia yoki yangiroq · Apple Silicon yoki Intel Mac
 
+### 1-usul: bitta buyruq bilan (tavsiya etiladi) ⚡
+
+**Terminal** ilovasini oching (⌘ + Probel → "Terminal"), quyidagi qatorni nusxalab qo'ying va **Enter** bosing:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Jasmina-coco/ToDo/main/install.sh | sh
+```
+
+Buyruq ToDo'ning so'nggi versiyasini yuklab oladi, fayl butunligini tekshiradi, **Applications** papkasiga o'rnatadi
+va ilovani ochadi. **Hech qanday ogohlantirish chiqmaydi.** Yangilash uchun ham xuddi shu buyruqni qayta ishga tushiring —
+vazifalaringiz saqlanib qoladi. Skript nima qilishini [install.sh](install.sh) faylida ko'rishingiz mumkin.
+
+### 2-usul: `.dmg` fayl orqali
+
 1. **[ToDo.dmg](https://github.com/Jasmina-coco/ToDo/releases/latest/download/ToDo.dmg)** faylini yuklab oling.
 2. Uni oching va **ToDo** ikonkasini **Applications** papkasiga sudrab tashlang.
-3. Birinchi ochilishda: **Applications** ichida ToDo'ga **o'ng tugma → Open (Ochish)** ni bosing.
+3. ToDo'ni oching. macOS *"Apple tekshira olmadi…"* deb ogohlantiradi — **Done (Tayyor)** ni bosing.
+4. **Tizim sozlamalari → Maxfiylik va xavfsizlik** bo'limini oching, pastga tushing va ToDo yonidagi
+   **"Baribir ochish"** (Open Anyway) tugmasini bosing, so'ng parolingiz yoki Touch ID bilan tasdiqlang.
+
+Bu faqat birinchi marta kerak bo'ladi.
 
 > [!NOTE]
-> ToDo hozircha Apple dasturchi sertifikati bilan imzolanmagan, shuning uchun macOS birinchi marta
-> *"Apple tekshira olmadi"* deb ogohlantiradi. Bu bir martalik: yuqoridagidek **o'ng tugma → Open** qiling yoki
-> **Tizim sozlamalari → Maxfiylik va xavfsizlik** bo'limida **"Baribir ochish"** (Open Anyway) tugmasini bosing.
->
-> Terminal orqali ham bo'ladi:
-> ```bash
-> xattr -dr com.apple.quarantine /Applications/ToDo.app
-> ```
-
-Yangi versiya chiqqanda shu sahifadan yana yuklab olib, eski ToDo'ning ustiga tashlaysiz — vazifalaringiz saqlanib qoladi.
+> **Nega ogohlantirish chiqadi?** Brauzer orqali yuklangan har bir ilovani macOS Apple'ning pullik dasturchi
+> sertifikati (yiliga 99 $) bilan tekshirmoqchi bo'ladi. ToDo bepul va ochiq kodli loyiha, hozircha bu sertifikat yo'q.
+> Bu ilova xavfli degani emas: butun kodi shu sahifada ochiq turibdi. 1-usulda fayl brauzer orqali yuklanmagani
+> uchun bu tekshiruv bo'lmaydi.
 
 ## Imkoniyatlar
 
@@ -109,6 +121,10 @@ Ha. Hamma narsa internetsiz ishlaydi, faqat sinxronlash internet qaytganda bo'la
 
 **Eslatma ekranda qolib ketishi uchun nima qilish kerak?**
 **Tizim sozlamalari → Bildirishnomalar → ToDo** bo'limida uslubni **"Doimiy"** (Persistent) qilib qo'ying.
+
+**"Ilova zararli bo'lishi mumkin" yoki "Apple tekshira olmadi" deyapti.**
+ToDo hali Apple sertifikati bilan imzolanmagan. [1-usul](#1-usul-bitta-buyruq-bilan-tavsiya-etiladi-)dagi buyruq bilan
+o'rnating — ogohlantirish chiqmaydi. Yoki **Tizim sozlamalari → Maxfiylik va xavfsizlik → "Baribir ochish"** ni bosing.
 
 **Kirish xati kelmadi.**
 Spam papkasini tekshiring. Bir necha daqiqadan keyin **"Qayta yuborish"** ni bosing.
@@ -160,6 +176,8 @@ even when the app is closed, a lined notebook page for every day, a desktop stic
 cheers as you finish your day. The interface speaks Uzbek, Russian and English. Optional email sign-in
 (a passwordless link) keeps tasks in sync across your Macs; without it everything stays on your Mac and works offline.
 
-**Install:** download [ToDo.dmg](https://github.com/Jasmina-coco/ToDo/releases/latest/download/ToDo.dmg), drag ToDo to
-Applications, then right-click it → **Open** the first time (the app is not notarized yet).
+**Install:** paste this into Terminal — it downloads, verifies and installs the latest release with no Gatekeeper prompt:
+`curl -fsSL https://raw.githubusercontent.com/Jasmina-coco/ToDo/main/install.sh | sh`
+Or download [ToDo.dmg](https://github.com/Jasmina-coco/ToDo/releases/latest/download/ToDo.dmg), drag ToDo to Applications and,
+the first time, allow it in **System Settings → Privacy & Security → Open Anyway** (the app is not notarized yet).
 **Build:** open `ToDo.xcodeproj` in Xcode 16+ and press ⌘R. MIT licensed.
