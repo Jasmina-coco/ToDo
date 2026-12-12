@@ -141,6 +141,9 @@ struct ToDoApp: App {
     }
 
     private func launchSetup() async {
+        #if DEBUG
+        WindowShot.scheduleIfAsked()
+        #endif
         DockBadge.update(count: model.store.remainingToday())
         guard model.onTaskSaved != nil else { return }  // demo mode
         await NotificationService.shared.requestAuthorization()

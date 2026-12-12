@@ -73,4 +73,29 @@ enum DebugSnapshot {
         exit(0)
     }
 }
+
+/// Debug-only: `ToDo --demo --window-shot <path.png> [--open-settings]` saves the live main window
+/// (real AppKit drawing, text fields included) a moment after launch, then quits. README screenshots.
+enum WindowShot {
+    @MainActor
+    static func scheduleIfAsked() {
+        let a = CommandLine.arguments
+        guard let i = a.firstIndex(of: "--window-shot"), i + 1 < a.count else { return }
+        let path = a[i + 1]
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2.5))
+            let wins = NSApp.windows.filter { $0.frame.width >= 1000 }
+            if let w = wins.first, !w.isVisible { w.orderFrontRegardless(); try? await Task.sleep(for: .seconds(1)) }
+            guard let w = wins.first, let frameView = w.contentView?.superview else {
+                try? "no window: \(NSApp.windows.map { "\($0.title) \($0.frame)" })".write(toFile: path + ".err", atomically: true, encoding: .utf8)
+                exit(1)
+            }
+            let rect = frameView.bounds
+            guard let rep = frameView.bitmapImageRepForCachingDisplay(in: rect) else { exit(1) }
+            frameView.cacheDisplay(in: rect, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+            exit(0)
+        }
+    }
+}
 #endif
