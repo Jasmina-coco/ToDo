@@ -109,6 +109,13 @@ struct ToDoApp: App {
                 .preferredColorScheme(.light)
                 .modelContainer(container)
                 .task { await launchSetup() }
+                .onOpenURL { url in
+                    // The sign-in link from the email, opened on this Mac.
+                    Task {
+                        await sync.account.signIn(from: url)
+                        if case .signedIn = sync.account.state { sync.start(); sync.syncNow() }
+                    }
+                }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
                     // Re-check after the user may have changed it in System Settings.
                     guard model.onTaskSaved != nil else { return }

@@ -2,14 +2,13 @@ import SwiftUI
 import ToDoCore
 import ToDoCloud
 
-/// Settings › Hisob: sign in with a code sent by email, see sync status, sign out.
+/// Settings › Hisob: sign in with a link sent by email, see sync status, sign out.
 struct AccountPage: View {
     @Environment(SyncCoordinator.self) private var sync
     @State private var email = ""
-    @State private var code = ""
     @State private var confirmSignOut = false
     @FocusState private var focus: Field?
-    enum Field { case email, code }
+    enum Field { case email }
 
     private var account: AccountService { sync.account }
 
@@ -42,12 +41,12 @@ struct AccountPage: View {
 
     private var signIn: some View {
         card {
-            Text(L("Boshqa Mac'larda ham ishlatish uchun emailingiz bilan kiring. Parol kerak emas — emailga 6 xonali kod keladi."))
+            Text(L("Boshqa Mac'larda ham ishlatish uchun emailingiz bilan kiring. Parol kerak emas — emailga kirish havolasi keladi."))
                 .font(.system(size: 13)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             field(L("Email manzilingiz"), text: $email, field: .email)
                 .textContentType(.emailAddress)
                 .onSubmit(send)
-            primary(L("Kod yuborish"), enabled: !email.isEmpty, action: send)
+            primary(L("Havola yuborish"), enabled: !email.isEmpty, action: send)
         }
         .onAppear { focus = .email }
     }
@@ -55,25 +54,16 @@ struct AccountPage: View {
     private func enterCode(_ address: String) -> some View {
         card {
             Text("✉️").font(.system(size: 30))
-            Text(L("Kod {email} manziliga yuborildi").replacingOccurrences(of: "{email}", with: address))
+            Text(L("Kirish havolasi {email} manziliga yuborildi").replacingOccurrences(of: "{email}", with: address))
                 .font(.system(size: 14, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-            field(L("6 xonali kod"), text: $code, field: .code)
-                .font(.system(size: 24, weight: .bold, design: .rounded).monospacedDigit())
-                .textContentType(.oneTimeCode)
-                .onChange(of: code) { _, new in
-                    let digits = String(new.filter(\.isNumber).prefix(6))
-                    if digits != new { code = digits }
-                    if digits.count == 6 { verify() }
-                }
-                .onSubmit(verify)
-            primary(L("Kirish"), enabled: code.count == 6, action: verify)
+            Text(L("Xatni shu Mac'da oching va \"Sign in\" havolasini bosing — ToDo o'zi ochilib kiradi."))
+                .font(.system(size: 13)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             HStack {
-                link(L("Boshqa email")) { code = ""; account.startOver() }
+                link(L("Boshqa email")) { account.startOver() }
                 Spacer()
-                link(L("Kodni qayta yuborish")) { Task { await account.sendCode(to: address) } }
+                link(L("Qayta yuborish")) { Task { await account.sendCode(to: address) } }
             }
         }
-        .onAppear { focus = .code }
     }
 
     private func signedIn(_ address: String) -> some View {
@@ -99,7 +89,7 @@ struct AccountPage: View {
             .buttonStyle(.press)
             .confirmationDialog(L("Hisobdan chiqilsinmi?"), isPresented: $confirmSignOut) {
                 Button(L("Chiqish"), role: .destructive) {
-                    Task { await account.signOut(); sync.signedOut(); email = ""; code = "" }
+                    Task { await account.signOut(); sync.signedOut(); email = "" }
                 }
                 Button(L("Bekor qilish"), role: .cancel) {}
             } message: {
@@ -138,15 +128,7 @@ struct AccountPage: View {
 
     private func send() {
         guard !email.isEmpty, !account.busy else { return }
-        Task { await account.sendCode(to: email); if case .codeSent = account.state { code = "" } }
-    }
-
-    private func verify() {
-        guard code.count == 6, !account.busy else { return }
-        Task {
-            await account.verify(code: code)
-            if case .signedIn = account.state { sync.start(); sync.syncNow() } else { code = "" }
-        }
+        Task { await account.sendCode(to: email) }
     }
 
     // MARK: Pieces

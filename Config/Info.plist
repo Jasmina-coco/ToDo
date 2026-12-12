@@ -5,5 +5,17 @@
 	<!-- Reminders stay on screen until closed (macOS "Alerts"/Persistent style) on a fresh install. -->
 	<key>NSUserNotificationAlertStyle</key>
 	<string>alert</string>
+	<!-- The emailed sign-in link comes back to ToDo through this scheme (uz.jasmina.todo://login). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>uz.jasmina.ToDo.signin</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>uz.jasmina.todo</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

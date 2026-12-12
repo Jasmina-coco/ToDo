@@ -57,6 +57,21 @@ struct AccountServiceTests {
         #expect(AccountService(config: nil).state == .unavailable)
     }
 
+    @Test func recognisesOnlyItsOwnSignInLink() {
+        #expect(AccountService.redirectURL.absoluteString == "uz.jasmina.todo://login")
+        #expect(AccountService.isSignInLink(URL(string: "uz.jasmina.todo://login?code=abc")!))
+        #expect(AccountService.isSignInLink(URL(string: "uz.jasmina.todo://login#access_token=x")!))
+        #expect(!AccountService.isSignInLink(URL(string: "https://example.com/login?code=abc")!))
+        #expect(!AccountService.isSignInLink(URL(string: "uz.jasmina.todo://other")!))
+    }
+
+    @Test func foreignLinkDoesNothing() async {
+        let svc = AccountService(config: CloudConfig(url: URL(string: "https://127.0.0.1:9")!, publishableKey: "k"),
+                                 storageKey: "test-\(UUID())")
+        await svc.signIn(from: URL(string: "https://example.com/?code=1")!)
+        #expect(svc.state == .signedOut && svc.errorKey == nil)
+    }
+
     @Test func serverSignOutShowsSignedOut() {
         let svc = AccountService(config: CloudConfig(url: URL(string: "https://127.0.0.1:9")!, publishableKey: "k"),
                                  storageKey: "test-\(UUID())")

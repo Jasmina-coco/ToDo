@@ -12,20 +12,13 @@ Bu bir marta qilinadi. Taxminan 10 daqiqa oladi.
 2. Loyihadagi `supabase/schema.sql` faylining hammasini nusxalab, shu yerga qo'ying.
 3. **Run** ni bosing. "Success" chiqishi kerak.
 
-## 3. Emailga kod yuborishni yoqish
+## 3. Email bilan kirishni sozlash
 1. **Authentication → Sign In / Providers → Email**: **Enable Email provider** yoqilgan bo'lsin.
    - **Email OTP Length**: `6`
    - **Email OTP Expiration**: `600` (10 daqiqa)
-2. **Authentication → Email Templates → Magic Link** shablonini quyidagiga almashtiring:
-   - **Subject:** `ToDo kirish kodi: {{ .Token }}`
-   - **Body:**
-     ```html
-     <h2>ToDo'ga kirish</h2>
-     <p>Kirish kodingiz:</p>
-     <p style="font-size:28px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
-     <p>Kod 10 daqiqa amal qiladi. Siz so'ramagan bo'lsangiz, bu xatni e'tiborsiz qoldiring.</p>
-     ```
-3. **Save** ni bosing.
+2. **Authentication → URL Configuration → Redirect URLs** ga qo'shing: `uz.jasmina.todo://login`
+3. Bepul Supabase pochtasida xat shablonini o'zgartirib bo'lmaydi, shuning uchun xatda **"Sign in" havolasi** keladi.
+   Uni shu Mac'da bosasiz, ToDo o'zi ochilib kiradi. (O'z SMTP pochtangizni ulasangiz, shablonga `{{ .Token }}` qo'shib kod ham yuborsa bo'ladi.)
 
 Eslatma: Supabase'ning o'z pochta xizmati soatiga bir nechta xat bilan cheklangan. Shaxsiy foydalanish uchun bu yetadi.
 

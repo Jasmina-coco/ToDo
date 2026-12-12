@@ -3,7 +3,9 @@ import Observation
 import Supabase
 import ToDoCore
 
-/// Sign-in with a 6-digit code sent by email. The session is kept in the Keychain by supabase-swift.
+/// Sign-in by email: Supabase sends a sign-in link that opens ToDo (uz.jasmina.todo://login).
+/// A 6-digit code also works when the project's email template includes it.
+/// The session is kept in the Keychain by supabase-swift.
 @MainActor @Observable
 public final class AccountService {
     public enum State: Equatable {
@@ -48,6 +50,23 @@ public final class AccountService {
         }
     }
 
+    /// Where the emailed link sends the browser back: ToDo's own URL scheme.
+    public static let redirectURL = URL(string: "uz.jasmina.todo://login")!
+
+    public static func isSignInLink(_ url: URL) -> Bool {
+        url.scheme == redirectURL.scheme && url.host() == redirectURL.host()
+    }
+
+    /// Finishes sign-in from the emailed link opened on this Mac.
+    public func signIn(from url: URL) async {
+        guard Self.isSignInLink(url), let client else { return }
+        await run {
+            let session = try await client.auth.session(from: url)
+            self.userID = session.user.id
+            self.state = .signedIn(email: session.user.email ?? "")
+        }
+    }
+
     /// True for "no connection"-type failures, so the UI can say "check your internet" only then.
     public static func isNetwork(_ error: Error) -> Bool { error is URLError }
 
@@ -70,7 +89,7 @@ public final class AccountService {
         guard let client else { return }
         guard Self.looksValid(email) else { errorKey = "Email noto'g'ri"; return }
         await run {
-            try await client.auth.signInWithOTP(email: email, shouldCreateUser: true)
+            try await client.auth.signInWithOTP(email: email, redirectTo: Self.redirectURL, shouldCreateUser: true)
             self.state = .codeSent(email: email)
         }
     }
