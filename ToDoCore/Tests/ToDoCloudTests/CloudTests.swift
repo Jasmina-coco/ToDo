@@ -57,6 +57,16 @@ struct AccountServiceTests {
         #expect(AccountService(config: nil).state == .unavailable)
     }
 
+    @Test func serverSignOutShowsSignedOut() {
+        let svc = AccountService(config: CloudConfig(url: URL(string: "https://127.0.0.1:9")!, publishableKey: "k"),
+                                 storageKey: "test-\(UUID())")
+        svc.debugShow(.signedIn(email: "a@b.uz"))
+        svc.handle(.signedOut)
+        #expect(svc.state == .signedOut && svc.userID == nil)
+        #expect(AccountService.isNetwork(URLError(.notConnectedToInternet)))
+        #expect(!AccountService.isNetwork(CocoaError(.fileNoSuchFile)))
+    }
+
     @Test func badEmailNeedsNoNetwork() async {
         let svc = AccountService(config: CloudConfig(url: URL(string: "https://127.0.0.1:9")!, publishableKey: "k"),
                                  storageKey: "test-\(UUID())")

@@ -12,6 +12,8 @@ final class SyncCoordinator {
     private let cursorPrefix: String
     private(set) var lastSync: Date?
     private(set) var lastError = false
+    /// The last failure was a connection problem (otherwise a server or sign-in problem).
+    private(set) var lastErrorIsNetwork = false
     private(set) var running = false
     /// Called after data from another Mac was applied (reminders follow).
     var onRemoteChange: (() -> Void)?
@@ -74,6 +76,7 @@ final class SyncCoordinator {
                 lastError = false
             } catch {
                 lastError = true
+                lastErrorIsNetwork = AccountService.isNetwork(error)
             }
             running = false
             if again { again = false; syncNow() }

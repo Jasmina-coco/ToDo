@@ -114,7 +114,9 @@ struct AccountPage: View {
                 if sync.running {
                     Label(L("Sinxronlanmoqda…"), systemImage: "arrow.triangle.2.circlepath")
                 } else if sync.lastError {
-                    Label(L("Sinxronlanmadi — internetni tekshiring"), systemImage: "wifi.exclamationmark")
+                    Label(L(sync.lastErrorIsNetwork ? "Sinxronlanmadi — internetni tekshiring"
+                                                    : "Xatolik yuz berdi. Qayta urinib ko'ring"),
+                          systemImage: sync.lastErrorIsNetwork ? "wifi.exclamationmark" : "exclamationmark.icloud")
                         .foregroundStyle(Theme.pink)
                 } else if let at = sync.lastSync {
                     Label(L("Sinxronlandi") + " · " + Self.relative(at), systemImage: "checkmark.icloud.fill")

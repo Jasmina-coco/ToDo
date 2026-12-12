@@ -81,6 +81,15 @@ public final class SyncEngine {
             guard let d = DayKey.date(row.day, calendar: calendar) else { continue }
             let n: DayNote
             if let local = notes[row.day] {
+                // A note written here before sync existed meets the account's note for the same day:
+                // keep both texts instead of letting one replace the other.
+                if local.updatedAt == .distantPast, !local.text.isEmpty, local.text != row.text, !row.text.isEmpty {
+                    local.text = row.text + "\n\n" + local.text
+                    local.updatedAt = .now
+                    local.dirty = true
+                    changed = true
+                    continue
+                }
                 guard row.clientUpdatedAt > local.updatedAt else { continue }
                 n = local
             } else {

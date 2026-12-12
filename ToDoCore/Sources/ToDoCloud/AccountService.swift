@@ -33,7 +33,23 @@ public final class AccountService {
         } else {
             state = .signedOut
         }
+        // The server can end the session (token revoked, user removed): follow it.
+        Task { [weak self] in
+            for await (event, _) in c.auth.authStateChanges {
+                self?.handle(event)
+            }
+        }
     }
+
+    func handle(_ event: AuthChangeEvent) {
+        if event == .signedOut, case .signedIn = state {
+            userID = nil
+            state = .signedOut
+        }
+    }
+
+    /// True for "no connection"-type failures, so the UI can say "check your internet" only then.
+    public static func isNetwork(_ error: Error) -> Bool { error is URLError }
 
     /// The sync backend, available only while signed in.
     public var backend: SyncBackend? {
@@ -93,7 +109,7 @@ public final class AccountService {
     }
 
     static func key(for error: Error) -> String {
-        if error is URLError { return "Internet yo'q" }
+        if isNetwork(error) { return "Internet yo'q" }
         if let e = error as? AuthError {
             switch e.errorCode {
             case .otpExpired, .invalidCredentials: return "Kod noto'g'ri yoki eskirgan"

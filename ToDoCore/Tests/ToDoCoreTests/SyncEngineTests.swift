@@ -132,4 +132,15 @@ struct SyncEngineTests {
         try await engineA.syncOnce()
         #expect(server.tasks[t.id] != nil && server.notes.count == 1)
     }
+
+    @Test func firstSyncMergesTheSameDaysNote() async throws {
+        a.setNote("A yozuvi", for: today)
+        try await engineA.syncOnce()
+        b.setNote("B yozuvi", for: today)
+        b.allNotes().forEach { $0.updatedAt = .distantPast }     // written before sync existed
+        try await engineB.syncOnce(); try await engineA.syncOnce()
+        for s in [a, b] {
+            #expect(s.note(for: today).contains("A yozuvi") && s.note(for: today).contains("B yozuvi"))
+        }
+    }
 }
