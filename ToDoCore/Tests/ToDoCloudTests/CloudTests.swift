@@ -100,3 +100,13 @@ struct CursorFilterTests {
         #expect(s.contains(".500"))
     }
 }
+
+struct WelcomeGateTests {
+    @Test func showsOnlyWhileSignedOutAndNotSkipped() {
+        #expect(AccountService.needsWelcome(.signedOut, skipped: false))
+        #expect(AccountService.needsWelcome(.codeSent(email: "a@b.uz"), skipped: false))
+        #expect(!AccountService.needsWelcome(.signedOut, skipped: true))
+        #expect(!AccountService.needsWelcome(.signedIn(email: "a@b.uz"), skipped: false))
+        #expect(!AccountService.needsWelcome(.unavailable, skipped: false))
+    }
+}

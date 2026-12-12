@@ -50,6 +50,15 @@ public final class AccountService {
         }
     }
 
+    /// The sign-in screen shown when ToDo opens: until the person signs in or chooses to go on without an account.
+    public nonisolated static func needsWelcome(_ state: State, skipped: Bool) -> Bool {
+        guard !skipped else { return false }
+        switch state {
+        case .signedOut, .codeSent: return true
+        case .signedIn, .unavailable: return false
+        }
+    }
+
     /// Where the emailed link sends the browser back: ToDo's own URL scheme.
     public static let redirectURL = URL(string: "uz.jasmina.todo://login")!
 
