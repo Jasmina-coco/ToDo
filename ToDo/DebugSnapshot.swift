@@ -60,6 +60,16 @@ enum DebugSnapshot {
             let s = SyncCoordinator(account: a, model: model)
             view = AnyView(SettingsView(startPage: .account).environment(AppSettings()).environment(s)
                 .frame(width: 460, height: 640))
+        } else if args.contains("--sticker-snapshot") {
+            // The desktop sticker on its own, with demo tasks, on a soft studio background.
+            view = AnyView(StickerView().environment(AppSettings()).environment(model)
+                .frame(width: DesktopSticker.size.width, height: DesktopSticker.size.height)
+                .shadow(color: .black.opacity(0.18), radius: 18, y: 10)
+                .padding(40))
+            let r = ImageRenderer(content: view); r.scale = 2
+            if let img = r.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+               let png = rep.representation(using: .png, properties: [:]) { try? png.write(to: URL(fileURLWithPath: path)) }
+            exit(0)
         } else {
             view = AnyView(RootView().environment(model).environment(AppSettings()).environment(sync)
                 .frame(width: 1280, height: 820))

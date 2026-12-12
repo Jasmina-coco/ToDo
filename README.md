@@ -89,6 +89,19 @@ Bu faqat birinchi marta kerak bo'ladi.
 | ☁️ | **Sinxronlash** | Email bilan kirsangiz, vazifalar, belgilar va daftar barcha Mac'laringizda bir xil bo'ladi. |
 | 🌐 | **3 til** | O'zbekcha, Русский, English. |
 
+### Ish stoli stikeri
+
+<img src="docs/screenshots/sticker.png" width="300" align="right" alt="ToDo ish stoli stikeri: bugungi vazifalar ro'yxati">
+
+Bugungi vazifalar ish stolida stiker bo'lib turadi — ToDo oynasini ochmasdan ham ko'rinadi.
+
+- Katakchani bossangiz, vazifa bajarilgan deb belgilanadi.
+- **+ Yangi vazifa** qatoriga yozib Enter bosing — vazifa bugunga qo'shiladi.
+- Stikerni xohlagan joyga surasiz, joyi eslab qolinadi.
+- Rangi va joylashuvi: **Sozlamalar → Ish stoli stikeri**.
+
+<br clear="right">
+
 ## Hisob va sinxronlash
 
 Hisob **ixtiyoriy**. Kirmasangiz, ToDo hamma narsani faqat shu Mac'da saqlaydi va internetsiz ishlaydi.

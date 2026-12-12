@@ -188,6 +188,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
   .cmd{flex-wrap:wrap}
   .cmd code{flex-basis:100%}
 }
+.sticker-row{display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:3rem;align-items:center}
+@media (max-width:760px){.sticker-row{grid-template-columns:1fr}}
+.sticker-row img{width:min(340px,100%);transform:rotate(-2.5deg);filter:drop-shadow(0 26px 30px rgba(96,64,150,.35))}
+.sticker-row ul{padding-left:1.1rem;color:var(--ink-2)}
+.sticker-row li{margin:.4rem 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -270,6 +275,21 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
     <article class="puff"><div class="d">Ju <span>5</span></div><div class="emo">🟣</div><h3>Uchqun</h3><p>Kun qancha bajarilganini ko'rsatadigan yarim aylana va kichik do'st.</p></article>
     <article class="puff weekend"><div class="d">Sh <span>6</span></div><div class="emo">🗒️</div><h3>Ish stoli stikeri</h3><p>Bugungi ro'yxat ish stolida turadi, u yerdan belgilaysiz va yozasiz.</p></article>
     <article class="puff weekend"><div class="d">Ya <span>7</span></div><div class="emo">☁️</div><h3>Hamma Mac'da</h3><p>Email bilan kirsangiz, vazifalar boshqa Mac'laringizda ham bir xil.</p></article>
+  </div>
+</section>
+
+<section class="wrap" id="stiker">
+  <div class="sticker-row">
+    <img src="sticker.png" width="720" height="880" alt="ToDo ish stoli stikeri: bugungi vazifalar ro'yxati, katakchalar va Yangi vazifa qatori" loading="lazy">
+    <div>
+      <h2>Ish stolida ham ko'rinib turadi</h2>
+      <p class="sub">Bugungi ro'yxat stiker bo'lib ish stolingizda turadi — ToDo oynasini ochmasdan ham.</p>
+      <ul>
+        <li>Katakchani bosing — vazifa bajarildi.</li>
+        <li>"+ Yangi vazifa" qatoriga yozing va Enter bosing.</li>
+        <li>Xohlagan joyga suring, rangini Sozlamalarda tanlang.</li>
+      </ul>
+    </div>
   </div>
 </section>
 
