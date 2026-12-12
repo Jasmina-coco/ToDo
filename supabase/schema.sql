@@ -68,6 +68,10 @@ drop trigger if exists notes_touch on public.notes;
 create trigger notes_touch before insert or update on public.notes
   for each row execute function public.todo_touch_updated_at();
 
+-- Signed-in users may use the tables (no access at all for anonymous callers) ----
+revoke all on public.tasks, public.completions, public.notes from anon;
+grant select, insert, update on public.tasks, public.completions, public.notes to authenticated;
+
 -- Everyone sees and changes only their own rows ------------------------------
 alter table public.tasks enable row level security;
 alter table public.completions enable row level security;

@@ -1,7 +1,6 @@
 -- Checks the server-side rules of schema.sql. Each block raises an exception on failure.
 \set ON_ERROR_STOP on
 insert into auth.users values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
-grant select, insert, update on public.tasks, public.completions, public.notes to authenticated;
 set role authenticated;
 
 -- 1. A newer copy wins; an older one arriving later is ignored.
