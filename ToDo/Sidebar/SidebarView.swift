@@ -6,6 +6,11 @@ struct SidebarView: View {
     @Environment(AppSettings.self) private var appSettings
     @Environment(SyncCoordinator.self) private var sync
 
+    private var signedIn: Bool {
+        if case .signedIn = sync.account.state { return true }
+        return false
+    }
+
     var body: some View {
         let summary = model.monthSummary(model.shownMonth)
 
@@ -72,7 +77,8 @@ struct SidebarView: View {
                        text: L("Mac sozlamalarida \"Doimiy\" (Persistent) uslubini tanlang — eslatma siz yopmaguningizcha turadi."))
             }
 
-            Label(L("Ma'lumotlar faqat shu Mac'da saqlanadi"), systemImage: "lock")
+            Label(L(signedIn ? "Ma'lumotlar shu Mac'da va hisobingizda saqlanadi" : "Ma'lumotlar faqat shu Mac'da saqlanadi"),
+                  systemImage: signedIn ? "checkmark.icloud" : "lock")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.muted)
         }
