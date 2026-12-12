@@ -24,6 +24,7 @@
 </p>
 
 <p align="center">
+  <a href="https://jasmina-coco.github.io/ToDo/">Sayt</a> ·
   <a href="#ornatish">O'rnatish</a> ·
   <a href="#imkoniyatlar">Imkoniyatlar</a> ·
   <a href="#hisob-va-sinxronlash">Sinxronlash</a> ·
