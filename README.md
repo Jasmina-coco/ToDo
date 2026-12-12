@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/icon.png" width="128" height="128" alt="ToDo ikonkasi">
+  <a href="https://jasmina-coco.github.io/ToDo/"><img src="docs/screenshots/icon.png" width="128" height="128" alt="ToDo ikonkasi — saytni ochish"></a>
 </p>
 
 <h1 align="center">ToDo</h1>

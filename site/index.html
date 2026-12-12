@@ -20,158 +20,181 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+/* Palette taken straight from the logo: a lilac→blush tile, quilted cushions in
+   lavender / mint / blush, held together by a thin rose-gold wire. */
 :root{
-  --plum:#2A1F3D;      /* ink */
-  --plum-2:#5B4D72;    /* secondary ink */
-  --violet:#7C3AED;
-  --violet-2:#A78BFA;
-  --pink:#EC4899;
-  --pink-wash:#FDE7F2;
-  --amber:#F5A524;     /* "hammasi bajarilgan" nuqtasi */
-  --paper:#FFFDF8;
-  --line:#EDE6F7;
-  --margin:#F4B8D4;
-  --hand:"Caveat",cursive;
-  --sans:"Bricolage Grotesque",system-ui,-apple-system,sans-serif;
+  --studio:#F7F4FB;   /* the white "photo studio" around the tile */
+  --lilac:#B6A4F0;
+  --peri:#9F92EA;
+  --lav:#E4DAFB;      /* lavender cushion */
+  --mint:#CFEBDF;     /* mint cushion */
+  --blush:#F7C6D8;    /* blush cushion */
+  --cream:#FBF1EE;    /* cream cushion */
+  --wire:#C99B73;     /* rose-gold wire */
+  --ink:#3A2C55;
+  --ink-2:#6B5C86;
+  --display:"Unbounded",system-ui,sans-serif;
+  --body:"Onest",system-ui,-apple-system,sans-serif;
+  /* the "inflated" recipe: light from the top-left, depth at the bottom, soft drop */
+  --puff: inset 0 7px 12px rgba(255,255,255,.75), inset 0 -10px 16px rgba(110,80,160,.20), 0 16px 26px -14px rgba(96,64,150,.55);
+  --puff-sm: inset 0 4px 7px rgba(255,255,255,.8), inset 0 -6px 9px rgba(110,80,160,.22), 0 8px 14px -8px rgba(96,64,150,.5);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:var(--sans);color:var(--plum);background:var(--paper);
-  font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased}
-a{color:var(--violet)}
-:focus-visible{outline:3px solid var(--pink);outline-offset:3px;border-radius:6px}
+body{margin:0;background:var(--studio);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--peri)}
 img{max-width:100%;height:auto;display:block}
-.wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
+:focus-visible{outline:3px solid var(--wire);outline-offset:4px;border-radius:14px}
+.wrap{width:min(1160px,100% - 2rem);margin-inline:auto}
+
+/* ---------- cushion primitive ---------- */
+.cushion{position:relative;border-radius:28px;box-shadow:var(--puff);border:1.5px solid var(--wire)}
+.cushion::before{ /* stitched seam */
+  content:"";position:absolute;inset:7px;border-radius:21px;border:1.5px dashed rgba(255,255,255,.75);pointer-events:none}
+.cushion::after{ /* glossy highlight, like the shine on the logo's arch */
+  content:"";position:absolute;top:10px;left:18%;width:28%;height:9px;border-radius:9px;background:rgba(255,255,255,.65);pointer-events:none}
 
 /* ---------- top bar ---------- */
-.bar{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 0}
-.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.25rem;text-decoration:none;color:var(--plum)}
-.brand img{width:36px;height:36px;border-radius:9px}
-.bar nav{display:flex;gap:1.5rem;align-items:center}
-.bar nav a{color:var(--plum-2);text-decoration:none;font-weight:500}
-.bar nav a:hover{color:var(--violet)}
-@media (max-width:640px){.bar nav a:not(.gh){display:none}}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 0}
+.brand{display:flex;align-items:center;gap:.65rem;font:700 1.15rem var(--display);color:var(--ink);text-decoration:none}
+.brand img{width:40px;height:40px;border-radius:11px;box-shadow:0 6px 12px -6px rgba(96,64,150,.6)}
+.bar nav{display:flex;gap:.5rem}
+.bar nav a{font-weight:500;color:var(--ink-2);text-decoration:none;padding:.45rem .9rem;border-radius:999px}
+.bar nav a:hover{background:#fff;color:var(--ink)}
+@media (max-width:680px){.bar nav a:not(.gh){display:none}}
 
-/* ---------- hero: a notebook page ---------- */
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:3.5rem;align-items:center;padding:3.5rem 0 5rem}
-@media (max-width:900px){.hero{grid-template-columns:1fr;gap:2.5rem;padding-top:1.5rem}}
-h1{font-size:clamp(2.6rem,6.4vw,5rem);line-height:.98;letter-spacing:-.035em;font-weight:800;margin:0 0 1.25rem;
-  font-variation-settings:"opsz" 96}
-.lede{font-size:1.2rem;color:var(--plum-2);max-width:34ch;margin:0 0 2rem}
-.cta{display:flex;flex-wrap:wrap;gap:.9rem;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:.55rem;padding:.95rem 1.4rem;border-radius:999px;font-weight:700;
-  text-decoration:none;font-size:1.02rem;border:2px solid transparent;cursor:pointer;font-family:inherit}
-.btn-main{background:linear-gradient(120deg,var(--violet),var(--pink));color:#fff;box-shadow:0 10px 24px -10px rgba(124,58,237,.7)}
-.btn-main:hover{filter:brightness(1.07)}
-.btn-ghost{color:var(--plum);border-color:var(--line);background:#fff}
-.btn-ghost:hover{border-color:var(--violet-2)}
-.meta{margin-top:1.1rem;font-size:.93rem;color:var(--plum-2)}
+/* ---------- hero: the logo's tile ---------- */
+.tile{position:relative;border-radius:56px;padding:clamp(2rem,5vw,4.5rem);overflow:hidden;
+  background:linear-gradient(140deg,#A99CEE 0%,#C3A8EC 45%,#EDB3D0 100%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 50px 80px -50px rgba(96,64,150,.7)}
+.tile::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 15% 10%,rgba(255,255,255,.35),transparent 70%);pointer-events:none}
+.hero{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:3rem;align-items:center}
+@media (max-width:920px){.hero{grid-template-columns:1fr}}
+.hero-logo{width:120px;margin:0 0 1.6rem;filter:drop-shadow(0 18px 20px rgba(80,50,130,.45));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-2deg)}}
+h1{font:800 clamp(2.4rem,5.6vw,4.4rem)/1.02 var(--display);letter-spacing:-.03em;margin:0 0 1.2rem;color:#fff;
+  text-shadow:0 2px 0 rgba(90,60,140,.25),0 14px 30px rgba(80,50,130,.35)}
+.lede{font-size:1.18rem;color:#FFF7FB;max-width:36ch;margin:0 0 2rem}
+.cta{display:flex;flex-wrap:wrap;gap:1rem}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:1.05rem 1.7rem;border-radius:999px;
+  font:700 1rem var(--body);text-decoration:none;color:var(--ink);border:1.5px solid var(--wire);box-shadow:var(--puff-sm);
+  transition:transform .15s,box-shadow .15s}
+.btn::before{content:"";position:absolute;inset:5px;border-radius:999px;border:1.5px dashed rgba(255,255,255,.8);pointer-events:none}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px) scale(.98);box-shadow:inset 0 3px 8px rgba(110,80,160,.3)}
+.btn-main{background:linear-gradient(180deg,#FFFFFF,#F2EAFE)}
+.btn-mint{background:linear-gradient(180deg,#E6F7EF,var(--mint))}
+.meta{margin-top:1.2rem;color:#FBEFFA;font-size:.95rem}
 
-/* the interactive day page */
-.page{position:relative;background:
-   linear-gradient(90deg,transparent 54px,var(--margin) 54px,var(--margin) 56px,transparent 56px),
-   repeating-linear-gradient(#fff 0 39px,var(--line) 39px 40px);
-  border-radius:20px;padding:1.6rem 1.6rem 1.8rem 76px;
-  box-shadow:0 1px 0 #fff inset,0 30px 60px -30px rgba(42,31,61,.35),0 0 0 1px #EFE8F8;
-  transform:rotate(1.2deg)}
-.page::before{content:"";position:absolute;top:-14px;left:50%;width:120px;height:28px;margin-left:-60px;
-  background:rgba(236,72,153,.22);transform:rotate(-3deg);border-radius:3px}
-.page-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.5rem}
-.page-date{font-family:var(--hand);font-size:2.1rem;line-height:1;font-weight:700}
-.page-date small{display:block;font-family:var(--sans);font-size:.85rem;color:var(--violet);font-weight:500;margin-bottom:.3rem}
+/* interactive day, sewn as a cream cushion */
+.day-card{background:linear-gradient(180deg,#FFFDFB,var(--cream));padding:1.6rem 1.6rem 1.4rem;transform:rotate(1.5deg)}
+@media (max-width:920px){.day-card{transform:none}}
+.day-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.8rem}
+.day-head small{display:block;color:var(--peri);font-weight:700;font-size:.85rem}
+.day-head strong{font:800 1.7rem var(--display);letter-spacing:-.02em}
 .gauge{position:relative;width:104px;height:62px;flex:none}
-.gauge svg{overflow:visible}
-.gauge .track{stroke:#EDE6FB}
+.gauge .track{stroke:#ECE4FA}
 .gauge .fill{stroke:url(#g);transition:stroke-dashoffset .6s cubic-bezier(.3,1.4,.5,1)}
-.gauge b{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font-size:1.25rem;color:var(--violet);font-weight:800}
-.tasks{list-style:none;margin:0;padding:0}
-.tasks li{height:40px;display:flex;align-items:center}
-.task{all:unset;display:flex;align-items:center;gap:.8rem;cursor:pointer;width:100%;font-size:1.05rem;border-radius:8px}
-.task .box{width:22px;height:22px;border-radius:50%;border:2px solid #CFC4E3;flex:none;display:grid;place-items:center;
-  transition:background .2s,border-color .2s,transform .15s}
-.task:hover .box{border-color:var(--violet)}
-.task:active .box{transform:scale(.85)}
+.gauge b{position:absolute;left:0;right:0;bottom:-4px;text-align:center;font:800 1.1rem var(--display);color:var(--peri)}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.task{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:.85rem;width:100%;padding:.6rem .85rem;border-radius:18px;cursor:pointer;
+  background:#fff;box-shadow:inset 0 -3px 6px rgba(110,80,160,.08),0 2px 0 rgba(201,155,115,.25);transition:background .2s}
+.task:hover{background:#FCF8FF}
+.task:focus-visible{outline:3px solid var(--wire);outline-offset:2px}
+.bead{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;border:1.5px solid var(--wire);
+  background:radial-gradient(circle at 35% 30%,#fff,#F4EEFC 60%,#E2D7F6);box-shadow:var(--puff-sm);transition:transform .15s,background .25s}
+.task:active .bead{transform:scale(.85)}
+.task[aria-checked="true"] .bead{background:radial-gradient(circle at 35% 30%,#FFE3EE,#F4A9C6 60%,#E98AB2)}
+.task[aria-checked="true"] .bead::after{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
 .task .t{flex:1}
-.task time{font-size:.88rem;color:var(--plum-2);font-variant-numeric:tabular-nums}
-.task[aria-checked="true"] .box{background:var(--violet);border-color:var(--violet)}
-.task[aria-checked="true"] .box::after{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
-.task[aria-checked="true"] .t{text-decoration:line-through;text-decoration-color:var(--pink);text-decoration-thickness:2px;color:var(--plum-2)}
-.uchqun-row{display:flex;align-items:center;gap:.9rem;margin-top:1rem}
-.say{font-family:var(--hand);font-size:1.6rem;color:var(--violet);line-height:1}
-.uchqun{width:58px;height:58px;flex:none}
-.uchqun.jump{animation:jump .7s cubic-bezier(.3,1.6,.5,1)}
-@keyframes jump{30%{transform:translateY(-18px) scale(1.05,.95)}60%{transform:translateY(0) scale(1.08,.9)}}
-.spark{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:spark .8s ease-out forwards}
+.task[aria-checked="true"] .t{text-decoration:line-through;text-decoration-color:#E98AB2;text-decoration-thickness:2px;color:var(--ink-2)}
+.task time{font-size:.88rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.friend{display:flex;align-items:center;gap:.9rem;margin-top:1.1rem}
+.friend svg{width:56px;height:56px;flex:none}
+.friend.jump svg{animation:jump .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes jump{30%{transform:translateY(-16px) scale(1.05,.95)}60%{transform:translateY(0) scale(1.08,.9)}}
+.say{font:700 1.05rem var(--display);color:var(--peri)}
+.spark{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:spark .8s ease-out forwards}
 @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
-.hint{font-family:var(--hand);font-size:1.35rem;color:var(--pink);position:absolute;right:-6px;bottom:-46px;transform:rotate(-4deg)}
-@media (max-width:900px){.page{transform:none}.hint{position:static;display:block;margin-top:.8rem;text-align:right}}
 
-/* ---------- screenshot ---------- */
-.shot{padding:1rem 0 5rem}
-.window{border-radius:16px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(42,31,61,.45),0 0 0 1px #E9E1F5;background:#fff}
-.caption{font-family:var(--hand);font-size:1.5rem;color:var(--plum-2);text-align:center;margin-top:1.2rem}
+/* ---------- sections ---------- */
+section{padding:5rem 0 0}
+h2{font:800 clamp(1.8rem,3.4vw,2.7rem)/1.08 var(--display);letter-spacing:-.025em;margin:0 0 .7rem}
+.sub{color:var(--ink-2);max-width:54ch;margin:0 0 2.4rem}
 
-/* ---------- the week: features as days ---------- */
-.week{padding:2rem 0 5rem}
-h2{font-size:clamp(1.9rem,3.6vw,2.8rem);letter-spacing:-.025em;line-height:1.05;margin:0 0 .8rem;font-weight:800}
-.sub{color:var(--plum-2);max-width:52ch;margin:0 0 2.5rem}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
-@media (max-width:1000px){.days{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:520px){.days{grid-template-columns:1fr}}
-.day{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:1rem 1rem 1.2rem;display:flex;flex-direction:column;gap:.55rem}
-.day .d{display:flex;align-items:baseline;justify-content:space-between;font-weight:700;color:var(--plum-2);font-size:.95rem}
-.day .d span{font-size:1.6rem;color:var(--plum);font-weight:800;letter-spacing:-.02em}
-.day .dot{width:7px;height:7px;border-radius:50%;background:var(--violet);margin-top:-.1rem}
-.day.done .dot{background:var(--amber)}
-.day h3{margin:.3rem 0 0;font-size:1.08rem;line-height:1.2}
-.day p{margin:0;font-size:.95rem;color:var(--plum-2);line-height:1.5}
-.day.weekend{background:var(--pink-wash);border-color:#F8CDE2}
-.day.weekend .d,.day.weekend .d span{color:var(--pink)}
-.day .emo{font-size:1.7rem;line-height:1}
+.window{border-radius:26px;overflow:hidden;border:1.5px solid var(--wire);box-shadow:0 40px 70px -40px rgba(96,64,150,.6)}
+
+/* ---------- the week, sewn as one quilted cushion ---------- */
+.quilt{display:grid;grid-template-columns:repeat(7,1fr);border-radius:40px;border:1.5px solid var(--wire);overflow:hidden;
+  box-shadow:0 26px 40px -24px rgba(96,64,150,.6);background:var(--wire);gap:1.5px}
+@media (max-width:1040px){.quilt{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:540px){.quilt{grid-template-columns:1fr;border-radius:30px}}
+.puff{position:relative;padding:1.4rem 1.2rem 1.6rem;box-shadow:inset 0 9px 14px rgba(255,255,255,.75),inset 0 -12px 18px rgba(110,80,160,.16)}
+.puff::before{content:"";position:absolute;inset:7px;border-radius:18px;border:1.5px dashed rgba(255,255,255,.8);pointer-events:none}
+.puff:nth-child(4n+1){background:var(--lav)}
+.puff:nth-child(4n+2){background:var(--mint)}
+.puff:nth-child(4n+3){background:var(--cream)}
+.puff:nth-child(4n+4){background:#E9E1FB}
+.puff.weekend{background:var(--blush)}
+.puff .d{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;color:var(--ink-2)}
+.puff .d span{font:800 1.5rem var(--display);color:var(--ink)}
+.puff.weekend .d,.puff.weekend .d span{color:#B5457A}
+.puff .emo{font-size:1.8rem;margin:.6rem 0 .3rem}
+.puff h3{font:700 1rem/1.25 var(--display);margin:0 0 .4rem}
+.puff p{margin:0;font-size:.94rem;color:var(--ink-2);line-height:1.5}
 
 /* ---------- install ---------- */
-.install{padding:1rem 0 5rem}
-.install-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:1.25rem}
-@media (max-width:900px){.install-grid{grid-template-columns:1fr}}
-.panel{border-radius:22px;padding:1.8rem}
-.term{background:var(--plum);color:#EDE6FB}
-.term h3,.dmg h3{margin:0 0 .4rem;font-size:1.25rem}
-.term p{color:#CFC4E3;margin:0 0 1.2rem}
-.cmd{display:flex;align-items:center;gap:.6rem;background:#1E1630;border-radius:14px;padding:.9rem .9rem .9rem 1.1rem}
-.cmd code{flex:1;font:500 .92rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;overflow-x:auto;white-space:nowrap}
-.cmd code::before{content:"$ ";color:var(--violet-2)}
-.copy{all:unset;cursor:pointer;background:var(--violet);color:#fff;font-weight:700;font-size:.9rem;padding:.55rem .95rem;border-radius:10px;flex:none}
-.copy:hover{background:#8B5CF6}
-.term small{display:block;margin-top:1rem;color:#A99BC3;font-size:.9rem}
-.term small a{color:var(--violet-2)}
-.dmg{background:#fff;border:1.5px solid var(--line)}
-.dmg ol{margin:.8rem 0 1.4rem;padding-left:1.2rem;color:var(--plum-2)}
+.install-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:1.4rem}
+@media (max-width:920px){.install-grid{grid-template-columns:1fr}}
+.pane{padding:2rem}
+.pane h3{font:700 1.2rem var(--display);margin:0 0 .5rem}
+.pane p,.pane ol{color:var(--ink-2)}
+.term{background:linear-gradient(180deg,#F1EBFE,var(--lav))}
+.dmg{background:linear-gradient(180deg,#EFFAF5,var(--mint))}
+.cmd{display:flex;gap:.6rem;align-items:center;margin-top:1.2rem;background:#fff;border-radius:18px;padding:.7rem .7rem .7rem 1rem;
+  box-shadow:inset 0 3px 8px rgba(110,80,160,.15);border:1.5px solid rgba(201,155,115,.5)}
+.cmd code{flex:1;font:500 .9rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:nowrap;color:var(--ink)}
+.copy{all:unset;cursor:pointer;flex:none;font-weight:700;font-size:.9rem;padding:.55rem 1rem;border-radius:999px;border:1.5px solid var(--wire);
+  background:linear-gradient(180deg,#FFE9F2,var(--blush));box-shadow:var(--puff-sm)}
+.copy:focus-visible{outline:3px solid var(--wire);outline-offset:3px}
+.pane small{display:block;margin-top:1rem;color:var(--ink-2)}
+.dmg ol{padding-left:1.2rem;margin:.6rem 0 1.4rem}
 .dmg ol li{margin:.35rem 0}
-.req{margin-top:1.4rem;color:var(--plum-2);font-size:.95rem}
+.req{color:var(--ink-2);margin-top:1.4rem}
 
 /* ---------- faq ---------- */
-.faq{padding:1rem 0 5rem;max-width:760px}
-details{border-bottom:1.5px solid var(--line);padding:1rem 0}
-summary{cursor:pointer;font-weight:700;font-size:1.1rem;list-style:none;display:flex;justify-content:space-between;gap:1rem}
-summary::after{content:"+";color:var(--violet);font-size:1.5rem;line-height:1;transition:transform .2s}
-details[open] summary::after{transform:rotate(45deg)}
+.faq details{max-width:780px}
+details{margin-bottom:.8rem;background:#fff;border-radius:22px;border:1.5px solid rgba(201,155,115,.55);box-shadow:inset 0 -5px 9px rgba(110,80,160,.07)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:1rem;padding:1.1rem 1.3rem;font-weight:700}
 summary::-webkit-details-marker{display:none}
-details p{color:var(--plum-2);margin:.7rem 0 0}
+summary::after{content:"+";font:700 1.3rem var(--display);color:var(--peri);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0;padding:0 1.3rem 1.2rem;color:var(--ink-2)}
 
-/* ---------- footer ---------- */
-footer{border-top:1.5px solid var(--line);padding:2.2rem 0 3rem;color:var(--plum-2);font-size:.95rem}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;align-items:center}
-.en{font-size:.92rem;color:var(--plum-2);max-width:70ch;margin:0 0 4rem}
+.en{margin-top:4rem}.en p{color:var(--ink-2);font-size:.95rem;max-width:72ch;margin:0}
+footer{margin-top:4rem;padding:2rem 0 3rem;border-top:1.5px dashed rgba(201,155,115,.6);color:var(--ink-2);font-size:.95rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
 
+.hero>*,.install-grid>*{min-width:0}
+@media (max-width:540px){
+  .tile{border-radius:36px;padding:1.5rem 1.2rem}
+  .day-card{padding:1.2rem 1rem}
+  .day-head strong{font-size:1.25rem}
+  .gauge{transform:scale(.85);transform-origin:right center}
+  .task{gap:.6rem;padding:.55rem .7rem}
+  .pane{padding:1.5rem 1.2rem}
+  .cmd{flex-wrap:wrap}
+  .cmd code{flex-basis:100%}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
 <header class="wrap bar">
-  <a class="brand" href="#"><img src="icon.png" alt="" width="36" height="36">ToDo</a>
+  <a class="brand" href="#"><img src="icon.png" alt="" width="40" height="40">ToDo</a>
   <nav aria-label="Asosiy">
     <a href="#hafta">Imkoniyatlar</a>
     <a href="#ornatish">O'rnatish</a>
@@ -181,87 +204,93 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;
 </header>
 
 <main>
-<section class="wrap hero">
-  <div>
-    <h1>Kuningiz bitta varaqda.</h1>
-    <p class="lede">ToDo — Mac uchun kundalik ishlar ilovasi. Kalendar, o'z vaqtida eslatma va har kun uchun daftar varag'i. Bepul, ochiq kodli, o'zbek tilida.</p>
-    <div class="cta">
-      <a class="btn btn-main" href="#ornatish">Mac uchun yuklab olish</a>
-      <a class="btn btn-ghost" href="https://github.com/Jasmina-coco/ToDo">Kodni ko'rish</a>
-    </div>
-    <p class="meta">macOS 15 yoki yangiroq · Apple Silicon va Intel · 9 MB</p>
-  </div>
+<div class="wrap">
+  <div class="tile">
+    <div class="hero">
+      <div>
+        <img class="hero-logo" src="icon-large.png" alt="ToDo logotipi" width="120" height="120">
+        <h1>Kuningiz yumshoq va tartibli.</h1>
+        <p class="lede">ToDo — Mac uchun kundalik ishlar ilovasi. Kalendar, o'z vaqtida eslatma va har kun uchun daftar varag'i. Bepul, ochiq kodli, o'zbek tilida.</p>
+        <div class="cta">
+          <a class="btn btn-main" href="#ornatish">Mac uchun yuklab olish</a>
+          <a class="btn btn-mint" href="https://github.com/Jasmina-coco/ToDo">Kodni ko'rish</a>
+        </div>
+        <p class="meta">macOS 15 yoki yangiroq · Apple Silicon va Intel · bepul</p>
+      </div>
 
-  <div class="page" id="demo">
-    <div class="page-head">
-      <div class="page-date"><small id="weekday">Bugun</small><span id="today">12-dekabr</span></div>
-      <div class="gauge" aria-hidden="true">
-        <svg viewBox="0 0 104 58" width="104" height="58">
-          <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs>
-          <path class="track" d="M8 52 A44 44 0 0 1 96 52" fill="none" stroke-width="10" stroke-linecap="round"/>
-          <path class="fill" id="arc" d="M8 52 A44 44 0 0 1 96 52" fill="none" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="75"/>
-        </svg>
-        <b id="count">1/4</b>
+      <div class="cushion day-card" id="demo">
+        <div class="day-head">
+          <div><small id="weekday">Bugun</small><strong id="today">12-dekabr</strong></div>
+          <div class="gauge" aria-hidden="true">
+            <svg viewBox="0 0 104 58" width="104" height="58">
+              <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#9F92EA"/><stop offset="1" stop-color="#EC8DB6"/></linearGradient></defs>
+              <path class="track" d="M8 52 A44 44 0 0 1 96 52" fill="none" stroke-width="12" stroke-linecap="round"/>
+              <path class="fill" id="arc" d="M8 52 A44 44 0 0 1 96 52" fill="none" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="75"/>
+            </svg>
+            <b id="count">1/4</b>
+          </div>
+        </div>
+        <ul class="tasks">
+          <li><button class="task" role="checkbox" aria-checked="true"><span class="bead"></span><span class="t">🏃 Ertalabki mashq</span><time>07:30</time></button></li>
+          <li><button class="task" role="checkbox" aria-checked="false"><span class="bead"></span><span class="t">💊 Dori ichish</span><time>08:00</time></button></li>
+          <li><button class="task" role="checkbox" aria-checked="false"><span class="bead"></span><span class="t">📄 Hisobotni yuborish</span><time>14:00</time></button></li>
+          <li><button class="task" role="checkbox" aria-checked="false"><span class="bead"></span><span class="t">📖 Kitob o'qish</span><time>21:00</time></button></li>
+        </ul>
+        <div class="friend" id="friend">
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <defs><radialGradient id="b" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#EDE6FF"/><stop offset=".5" stop-color="#B6A4F0"/><stop offset="1" stop-color="#8B7BDD"/></radialGradient></defs>
+            <ellipse cx="30" cy="56" rx="15" ry="3" fill="#E6DDF7"/>
+            <path d="M30 6c13 0 22 10 22 23s-8 22-22 22S8 42 8 29 17 6 30 6z" fill="url(#b)" stroke="#C99B73" stroke-width="1.2"/>
+            <path d="M18 14 q6 -4 12 -3" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>
+            <circle cx="22" cy="28" r="3" fill="#3A2C55"/><circle cx="38" cy="28" r="3" fill="#3A2C55"/>
+            <circle cx="17" cy="35" r="3.4" fill="#F7A9C8" opacity=".85"/><circle cx="43" cy="35" r="3.4" fill="#F7A9C8" opacity=".85"/>
+            <path id="mouth" d="M26 37 q4 3 8 0" stroke="#3A2C55" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </svg>
+          <span class="say" id="say" aria-live="polite">Yaxshi boshlanish</span>
+        </div>
       </div>
     </div>
-    <ul class="tasks" id="tasks">
-      <li><button class="task" role="checkbox" aria-checked="true"><span class="box"></span><span class="t">🏃 Ertalabki mashq</span><time>07:30</time></button></li>
-      <li><button class="task" role="checkbox" aria-checked="false"><span class="box"></span><span class="t">💊 Dori ichish</span><time>08:00</time></button></li>
-      <li><button class="task" role="checkbox" aria-checked="false"><span class="box"></span><span class="t">📄 Hisobotni yuborish</span><time>14:00</time></button></li>
-      <li><button class="task" role="checkbox" aria-checked="false"><span class="box"></span><span class="t">📖 Kitob o'qish</span><time>21:00</time></button></li>
-    </ul>
-    <div class="uchqun-row">
-      <svg class="uchqun" id="uchqun" viewBox="0 0 60 60" aria-hidden="true">
-        <defs><radialGradient id="b" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#C4B5FD"/><stop offset=".55" stop-color="#8B5CF6"/><stop offset="1" stop-color="#6D28D9"/></radialGradient></defs>
-        <ellipse cx="30" cy="56" rx="15" ry="3" fill="#E9E1F5"/>
-        <path d="M30 6c13 0 22 10 22 23s-8 22-22 22S8 42 8 29 17 6 30 6z" fill="url(#b)"/>
-        <circle cx="22" cy="27" r="3" fill="#2A1F3D"/><circle cx="38" cy="27" r="3" fill="#2A1F3D"/>
-        <circle cx="17" cy="34" r="3.4" fill="#F9A8D4" opacity=".8"/><circle cx="43" cy="34" r="3.4" fill="#F9A8D4" opacity=".8"/>
-        <path id="mouth" d="M26 36 q4 3 8 0" stroke="#2A1F3D" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      </svg>
-      <span class="say" id="say" aria-live="polite">Yaxshi boshlanish</span>
-    </div>
-    <span class="hint">belgilab ko'ring ↑</span>
   </div>
-</section>
+</div>
 
-<section class="wrap shot" aria-label="Ilova ko'rinishi">
+<section class="wrap" aria-label="Ilova ko'rinishi">
+  <h2>Chapda kalendar, o'ngda bugungi kun</h2>
+  <p class="sub">Ochasiz va darrov tushunasiz: ortiqcha menyu yo'q, hamma narsa bitta oynada.</p>
   <div class="window"><img src="screenshot.png" width="2560" height="1640" alt="ToDo oynasi: chapda oylik kalendar, o'ngda bugungi vazifalar ro'yxati, yarim aylana ko'rsatkich va chiziqli kun daftari" loading="lazy"></div>
-  <p class="caption">Chapda kalendar, o'ngda bugungi kun. Hammasi shu.</p>
 </section>
 
-<section class="wrap week" id="hafta">
-  <h2>Bir haftalik ishga yetadigan narsa</h2>
-  <p class="sub">Ilovadagi kalendar kabi: har kunda bitta imkoniyat. Dam olish kunlari bu yerda ham pushti.</p>
-  <div class="days">
-    <article class="day done"><div class="d">Du <span>1</span></div><i class="dot"></i><div class="emo">📅</div><h3>Kalendar</h3><p>Vazifasi bor kunlar nuqta bilan belgilanadi, hammasi bajarilgan kun sariq nuqta oladi.</p></article>
-    <article class="day"><div class="d">Se <span>2</span></div><i class="dot"></i><div class="emo">✅</div><h3>Vazifalar</h3><p>Vaqt, ikonka, rang va "Muhim" belgisi. Har kuni yoki har hafta takrorlansin desangiz ham bo'ladi.</p></article>
-    <article class="day done"><div class="d">Ch <span>3</span></div><i class="dot"></i><div class="emo">⏰</div><h3>Eslatmalar</h3><p>Vaqti kelganda quvnoq ovoz chalinadi — ilova yopiq bo'lsa ham. "Bajarildi" yoki "10 daqiqadan keyin".</p></article>
-    <article class="day"><div class="d">Pa <span>4</span></div><i class="dot"></i><div class="emo">📓</div><h3>Kun daftari</h3><p>Har kunning chiziqli varag'i. Xayolingizdagini yozing, o'zi saqlanadi.</p></article>
-    <article class="day done"><div class="d">Ju <span>5</span></div><i class="dot"></i><div class="emo">🟣</div><h3>Uchqun</h3><p>Kun qancha bajarilganini ko'rsatadigan yarim aylana va kayfiyati o'zgaradigan kichik do'st.</p></article>
-    <article class="day weekend"><div class="d">Sh <span>6</span></div><div class="emo">🗒️</div><h3>Ish stoli stikeri</h3><p>Bugungi ro'yxat ish stolida turadi. U yerdan belgilaysiz va yangi vazifa yozasiz.</p></article>
-    <article class="day weekend"><div class="d">Ya <span>7</span></div><div class="emo">☁️</div><h3>Hamma Mac'da</h3><p>Email bilan kirsangiz, vazifalar boshqa Mac'laringizda ham bir xil. Kirmasangiz — internetsiz ishlaydi.</p></article>
+<section class="wrap" id="hafta">
+  <h2>Bir haftaga yetadigan narsa</h2>
+  <p class="sub">Ilovadagi kalendar kabi: har kunda bitta imkoniyat, dam olish kunlari pushti.</p>
+  <div class="quilt">
+    <article class="puff"><div class="d">Du <span>1</span></div><div class="emo">📅</div><h3>Kalendar</h3><p>Vazifasi bor kunlar nuqta bilan, hammasi bajarilgan kun sariq nuqta bilan belgilanadi.</p></article>
+    <article class="puff"><div class="d">Se <span>2</span></div><div class="emo">✅</div><h3>Vazifalar</h3><p>Vaqt, ikonka, rang va "Muhim" belgisi. Har kuni yoki har hafta takrorlash ham bor.</p></article>
+    <article class="puff"><div class="d">Ch <span>3</span></div><div class="emo">⏰</div><h3>Eslatmalar</h3><p>Vaqti kelganda quvnoq ovoz chalinadi — ilova yopiq bo'lsa ham.</p></article>
+    <article class="puff"><div class="d">Pa <span>4</span></div><div class="emo">📓</div><h3>Kun daftari</h3><p>Har kunning chiziqli varag'i. Yozganingiz o'zi saqlanadi.</p></article>
+    <article class="puff"><div class="d">Ju <span>5</span></div><div class="emo">🟣</div><h3>Uchqun</h3><p>Kun qancha bajarilganini ko'rsatadigan yarim aylana va kichik do'st.</p></article>
+    <article class="puff weekend"><div class="d">Sh <span>6</span></div><div class="emo">🗒️</div><h3>Ish stoli stikeri</h3><p>Bugungi ro'yxat ish stolida turadi, u yerdan belgilaysiz va yozasiz.</p></article>
+    <article class="puff weekend"><div class="d">Ya <span>7</span></div><div class="emo">☁️</div><h3>Hamma Mac'da</h3><p>Email bilan kirsangiz, vazifalar boshqa Mac'laringizda ham bir xil.</p></article>
   </div>
 </section>
 
-<section class="wrap install" id="ornatish">
+<section class="wrap" id="ornatish">
   <h2>O'rnatish</h2>
   <p class="sub">Ikki yo'l bor. Birinchisi tezroq va hech qanday ogohlantirish chiqarmaydi.</p>
   <div class="install-grid">
-    <div class="panel term">
+    <div class="cushion pane term">
       <h3>Bitta buyruq bilan</h3>
       <p>Terminal'ni oching (⌘ + Probel, "Terminal"), qatorni qo'ying va Enter bosing. ToDo yuklanadi, tekshiriladi, o'rnatiladi va ochiladi.</p>
       <div class="cmd"><code id="cmd">curl -fsSL https://raw.githubusercontent.com/Jasmina-coco/ToDo/main/install.sh | sh</code><button class="copy" id="copy" type="button">Nusxalash</button></div>
       <small>Yangilash uchun ham shu buyruq. Skript nima qilishini <a href="https://github.com/Jasmina-coco/ToDo/blob/main/install.sh">install.sh</a> faylida ko'rasiz.</small>
     </div>
-    <div class="panel dmg">
+    <div class="cushion pane dmg">
       <h3>.dmg fayl orqali</h3>
       <ol>
         <li>Faylni yuklab oling va oching.</li>
         <li>ToDo'ni Applications papkasiga sudrang.</li>
         <li>Birinchi ochishda: Tizim sozlamalari → Maxfiylik va xavfsizlik → "Baribir ochish".</li>
       </ol>
-      <a class="btn btn-ghost" href="https://github.com/Jasmina-coco/ToDo/releases/latest/download/ToDo.dmg">ToDo.dmg ni yuklab olish</a>
+      <a class="btn btn-main" href="https://github.com/Jasmina-coco/ToDo/releases/latest/download/ToDo.dmg">ToDo.dmg ni yuklab olish</a>
     </div>
   </div>
   <p class="req">Kerak bo'ladi: macOS 15 Sequoia yoki yangiroq. Apple Silicon va Intel Mac'larda ishlaydi.</p>
@@ -276,7 +305,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;
   <details><summary>Qaysi tillarda?</summary><p>O'zbekcha, ruscha va inglizcha. Tilni Sozlamalardan bir bosishda almashtirasiz.</p></details>
 </section>
 
-<p class="wrap en" lang="en"><strong>In English:</strong> ToDo is a free, open-source daily planner for macOS 15+. A month calendar, timed tasks with reminders that ring even when the app is closed, a lined notebook page for every day, a desktop sticker, and optional sync across your Macs. Available in Uzbek, Russian and English.</p>
+<div class="wrap en" lang="en"><p><strong>In English:</strong> ToDo is a free, open-source daily planner for macOS 15+. A month calendar, timed tasks with reminders that ring even when the app is closed, a lined notebook page for every day, a desktop sticker, and optional sync across your Macs. Available in Uzbek, Russian and English.</p></div>
 </main>
 
 <footer>
@@ -296,24 +325,24 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;
 
   const tasks = [...document.querySelectorAll(".task")];
   const arc = document.getElementById("arc"), count = document.getElementById("count");
-  const say = document.getElementById("say"), uchqun = document.getElementById("uchqun"), mouth = document.getElementById("mouth");
-  const calm = reduce => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const say = document.getElementById("say"), friend = document.getElementById("friend"), mouth = document.getElementById("mouth");
+  const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function render(celebrate){
     const done = tasks.filter(t => t.getAttribute("aria-checked") === "true").length, all = tasks.length;
     arc.style.strokeDashoffset = 100 - done / all * 100;
     count.textContent = done + "/" + all;
     say.textContent = done === 0 ? "Bo'sh varaq, boshlaymizmi?" : done === all ? "Kun yopildi. Zo'r!" : done >= all - 1 ? "Ozgina qoldi" : "Yaxshi boshlanish";
-    mouth.setAttribute("d", done === all ? "M24 35 q6 7 12 0" : done === 0 ? "M27 37 h6" : "M26 36 q4 3 8 0");
+    mouth.setAttribute("d", done === all ? "M24 36 q6 7 12 0" : done === 0 ? "M27 38 h6" : "M26 37 q4 3 8 0");
     if (celebrate && done === all && !calm()) {
-      uchqun.classList.remove("jump"); void uchqun.offsetWidth; uchqun.classList.add("jump");
-      const page = document.getElementById("demo"), r = uchqun.getBoundingClientRect(), p = page.getBoundingClientRect();
+      friend.classList.remove("jump"); void friend.offsetWidth; friend.classList.add("jump");
+      const card = document.getElementById("demo"), r = friend.querySelector("svg").getBoundingClientRect(), p = card.getBoundingClientRect();
       for (let i = 0; i < 12; i++) {
         const s = document.createElement("i"); s.className = "spark";
-        s.style.left = (r.left - p.left + 29) + "px"; s.style.top = (r.top - p.top + 25) + "px";
-        s.style.background = ["#7C3AED","#EC4899","#F5A524","#A78BFA"][i % 4];
+        s.style.left = (r.left - p.left + 28) + "px"; s.style.top = (r.top - p.top + 25) + "px";
+        s.style.background = ["#B6A4F0","#F7A9C8","#CFEBDF","#C99B73"][i % 4];
         const a = i / 12 * Math.PI * 2; s.style.setProperty("--dx", Math.cos(a) * 60 + "px"); s.style.setProperty("--dy", Math.sin(a) * 50 - 20 + "px");
-        page.appendChild(s); setTimeout(() => s.remove(), 900);
+        card.appendChild(s); setTimeout(() => s.remove(), 900);
       }
     }
   }
