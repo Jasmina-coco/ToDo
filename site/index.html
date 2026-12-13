@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ToDo — Mac uchun kundalik rejalashtiruvchi (kalendar, eslatma, kun daftari)</title>
-<meta name="description" content="ToDo — Mac uchun bepul va ochiq kodli kundalik ishlar ilovasi: kalendar, ovozli eslatmalar, kun daftari, ish stoli stikeri va Mac'lar o'rtasida sinxronlash. O'zbek, rus va ingliz tillarida.">
+<meta name="description" content="ToDo — Mac uchun bepul va ochiq kodli kundalik ishlar ilovasi: kalendar, ovozli eslatmalar, kun daftari, kun va tun rejimi, ish stoli stikeri va Mac'lar o'rtasida sinxronlash. O'zbek, rus va ingliz tillarida.">
 <meta name="keywords" content="ToDo, Mac, macOS, todo list, kundalik reja, vazifalar, eslatma, kalendar, o'zbekcha ilova, Jasmina-coco">
 <link rel="canonical" href="https://jasmina-coco.github.io/ToDo/">
 <link rel="icon" href="favicon.png">
@@ -193,6 +193,20 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
 .sticker-row img{width:min(340px,100%);transform:rotate(-2.5deg);filter:drop-shadow(0 26px 30px rgba(96,64,150,.35))}
 .sticker-row ul{padding-left:1.1rem;color:var(--ink-2)}
 .sticker-row li{margin:.4rem 0}
+.mode-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1.2rem;margin-bottom:2rem}
+.mode-head .sub{margin:0}
+.switch{display:inline-flex;padding:6px;border-radius:999px;border:1.5px solid var(--wire);background:linear-gradient(180deg,#F1EBFE,var(--lav));
+  box-shadow:inset 0 3px 8px rgba(110,80,160,.18)}
+.switch button{all:unset;cursor:pointer;padding:.65rem 1.25rem;border-radius:999px;font-weight:700;color:var(--ink-2);transition:background .25s,color .25s,box-shadow .25s}
+.switch button[aria-pressed="true"]{background:linear-gradient(180deg,#fff,#F4EEFE);color:var(--ink);box-shadow:var(--puff-sm)}
+.switch button.night[aria-pressed="true"]{background:linear-gradient(180deg,#3B3150,#251F33);color:#F1ECF9}
+.switch button:focus-visible{outline:3px solid var(--wire);outline-offset:2px}
+.modes{position:relative}
+.modes img{width:100%;transition:opacity .45s ease}
+.modes .night-img{position:absolute;inset:0;opacity:0}
+.modes.is-night .night-img{opacity:1}
+.mode-list{display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;margin:1.4rem 0 0;padding:0;list-style:none;color:var(--ink-2)}
+.mode-list b{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -264,6 +278,28 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
   <div class="window"><img src="screenshot.png" width="2560" height="1640" alt="ToDo oynasi: chapda oylik kalendar, o'ngda bugungi vazifalar ro'yxati, yarim aylana ko'rsatkich va chiziqli kun daftari" loading="lazy"></div>
 </section>
 
+<section class="wrap" id="tun">
+  <div class="mode-head">
+    <div>
+      <h2>Kunduzi yorug', kechasi qorong'i</h2>
+      <p class="sub">Sozlamalar → Ko'rinish: kun, tun yoki Mac'ga qarab avtomatik. Bosib ko'ring.</p>
+    </div>
+    <div class="switch" role="group" aria-label="Ko'rinish">
+      <button type="button" class="day" aria-pressed="true">☀️ Kun</button>
+      <button type="button" class="night" aria-pressed="false">🌙 Tun</button>
+    </div>
+  </div>
+  <div class="window modes" id="modes">
+    <img src="day.png" width="1400" height="897" alt="ToDo kun rejimida: yorug' fon, kalendar va vazifalar" loading="lazy">
+    <img class="night-img" src="night.png" width="1400" height="897" alt="ToDo tun rejimida: qorong'i binafsha fon, yorqin matn" loading="lazy">
+  </div>
+  <ul class="mode-list">
+    <li><b>☀️ Kun</b> — yorug' va tiniq</li>
+    <li><b>🌙 Tun</b> — ko'zni charchatmaydi</li>
+    <li><b>◐ Avtomatik</b> — Mac bilan birga almashadi</li>
+  </ul>
+</section>
+
 <section class="wrap" id="hafta">
   <h2>Bir haftaga yetadigan narsa</h2>
   <p class="sub">Ilovadagi kalendar kabi: har kunda bitta imkoniyat, dam olish kunlari pushti.</p>
@@ -272,7 +308,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
     <article class="puff"><div class="d">Se <span>2</span></div><div class="emo">✅</div><h3>Vazifalar</h3><p>Vaqt, ikonka, rang va "Muhim" belgisi. Har kuni yoki har hafta takrorlash ham bor.</p></article>
     <article class="puff"><div class="d">Ch <span>3</span></div><div class="emo">⏰</div><h3>Eslatmalar</h3><p>Vaqti kelganda quvnoq ovoz chalinadi — ilova yopiq bo'lsa ham.</p></article>
     <article class="puff"><div class="d">Pa <span>4</span></div><div class="emo">📓</div><h3>Kun daftari</h3><p>Har kunning chiziqli varag'i. Yozganingiz o'zi saqlanadi.</p></article>
-    <article class="puff"><div class="d">Ju <span>5</span></div><div class="emo">🟣</div><h3>Uchqun</h3><p>Kun qancha bajarilganini ko'rsatadigan yarim aylana va kichik do'st.</p></article>
+    <article class="puff"><div class="d">Ju <span>5</span></div><div class="emo">🌙</div><h3>Kun va tun</h3><p>Yorug', qorong'i yoki Mac'ga qarab avtomatik. Uchqun ham doim yoningizda.</p></article>
     <article class="puff weekend"><div class="d">Sh <span>6</span></div><div class="emo">🗒️</div><h3>Ish stoli stikeri</h3><p>Bugungi ro'yxat ish stolida turadi, u yerdan belgilaysiz va yozasiz.</p></article>
     <article class="puff weekend"><div class="d">Ya <span>7</span></div><div class="emo">☁️</div><h3>Hamma Mac'da</h3><p>Email bilan kirsangiz, vazifalar boshqa Mac'laringizda ham bir xil.</p></article>
   </div>
@@ -371,6 +407,13 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
     render(true);
   }));
   render(false);
+
+  const modes = document.getElementById("modes"), sw = [...document.querySelectorAll(".switch button")];
+  sw.forEach(b => b.addEventListener("click", () => {
+    const night = b.classList.contains("night");
+    modes.classList.toggle("is-night", night);
+    sw.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  }));
 
   const copy = document.getElementById("copy");
   copy.addEventListener("click", async () => {

@@ -87,6 +87,7 @@ Bu faqat birinchi marta kerak bo'ladi.
 | 🗒️ | **Ish stoli stikeri** | Bugungi vazifalar ish stolida stiker bo'lib turadi. U yerdan belgilash va yangi vazifa yozish mumkin. |
 | 🔔 | **Dock raqami** | Bugun qolgan vazifalar soni Dock ikonkasida ko'rinadi. |
 | ☁️ | **Sinxronlash** | Email bilan kirsangiz, vazifalar, belgilar va daftar barcha Mac'laringizda bir xil bo'ladi. |
+| 🌙 | **Kun va tun rejimi** | Sozlamalar → Ko'rinish: yorug', qorong'i yoki Mac'ga qarab avtomatik. |
 | 🌐 | **3 til** | O'zbekcha, Русский, English. |
 
 ### Ish stoli stikeri
