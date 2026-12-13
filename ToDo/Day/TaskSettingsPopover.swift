@@ -59,11 +59,10 @@ struct TaskSheet: View {
             footer
         }
         .frame(width: 460)
-        .background(RoundedRectangle(cornerRadius: 22).fill(.white))
+        .background(RoundedRectangle(cornerRadius: 22).fill(Theme.surface))
         .clipShape(RoundedRectangle(cornerRadius: 22))
         .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(Color.black.opacity(0.06)))
         .foregroundStyle(Theme.ink)
-        .environment(\.colorScheme, .light)
         .animation(.spring(duration: 0.3, bounce: 0.2), value: choosingIcon)
         .animation(.easeOut(duration: 0.15), value: pickingTime)
         .animation(.easeOut(duration: 0.18), value: showDayGrid)
@@ -168,7 +167,7 @@ struct TaskSheet: View {
                     if i < Suggestion.all.count - 1 { Rectangle().fill(Theme.line).frame(height: 1).padding(.leading, 56) }
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 14).fill(.white))
+            .background(RoundedRectangle(cornerRadius: 14).fill(Theme.surface))
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line))
         }
@@ -270,7 +269,7 @@ struct TaskSheet: View {
             .opacity(trimmedTitle.isEmpty ? 0.5 : 1)
         }
         .padding(.horizontal, 22).padding(.vertical, 16)
-        .background(.white)
+        .background(Theme.surface)
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
     }
 

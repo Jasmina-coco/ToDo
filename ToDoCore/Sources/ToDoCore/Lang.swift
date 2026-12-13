@@ -217,6 +217,13 @@ enum Strings {
         // Settings window
         ("Sozlamalar", "Настройки", "Settings"),
         ("Til", "Язык", "Language"),
+        // Appearance (day / night)
+        ("Ko'rinish", "Оформление", "Appearance"),
+        ("Kun", "День", "Day"),
+        ("Tun", "Ночь", "Night"),
+        ("Avtomatik", "Автоматически", "Automatic"),
+        ("Ilova ko'rinishi", "Вид приложения", "App appearance"),
+        ("Avtomatik: Mac sozlamasiga qarab kun yoki tun bo'ladi.", "Автоматически: день или ночь — как настроен Mac.", "Automatic: day or night, following your Mac's setting."),
         ("Eslatma ovozi", "Звук напоминания", "Reminder sound"),
         ("Qo'ng'iroqcha", "Колокольчик", "Little bell"),
         ("Marimba", "Маримба", "Marimba"),

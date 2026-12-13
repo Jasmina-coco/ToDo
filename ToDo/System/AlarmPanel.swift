@@ -20,7 +20,6 @@ enum AlarmPanel {
                       snooze: { close(); onSnooze() },
                       dismiss: { close() })
                 .frame(width: size.width, height: size.height)
-                .preferredColorScheme(.light)
         }
         p.level = .modalPanel
         panel = p
@@ -86,7 +85,7 @@ private struct AlarmCard: View {
         }
         .padding(22)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(RoundedRectangle(cornerRadius: 24).fill(.white))
+        .background(RoundedRectangle(cornerRadius: 24).fill(Theme.surface))
         .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Theme.gaugeTrack, lineWidth: 2))
         .onAppear { ring = true }
     }

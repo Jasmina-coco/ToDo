@@ -129,12 +129,12 @@ extension TaskColor {
     /// Soft fill behind the icon.
     var fill: Color {
         switch self {
-        case .violet: return Color(hex: 0xEDE9FE)
-        case .pink: return Color(hex: 0xFCE7F3)
-        case .green: return Color(hex: 0xDCFCE7)
-        case .amber: return Color(hex: 0xFEF3C7)
-        case .blue: return Color(hex: 0xDBEAFE)
-        case .rose: return Color(hex: 0xFFE4E6)
+        case .violet: return Color(day: 0xEDE9FE, night: 0x3B2F5C)
+        case .pink: return Color(day: 0xFCE7F3, night: 0x4A2440)
+        case .green: return Color(day: 0xDCFCE7, night: 0x1F3D2C)
+        case .amber: return Color(day: 0xFEF3C7, night: 0x45371A)
+        case .blue: return Color(day: 0xDBEAFE, night: 0x1E3150)
+        case .rose: return Color(day: 0xFFE4E6, night: 0x4A2229)
         }
     }
     /// Strong tone for rings and the selected swatch.

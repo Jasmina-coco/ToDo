@@ -78,6 +78,8 @@ struct ToDoApp: App {
                 service.resyncAll(model.store.allTasks().filter(model.store.needsReminder))
             }
         }
+        // Day / night look: the saved choice, as soon as the app object exists.
+        DispatchQueue.main.async { settings.applyAppearance() }
         // Desktop sticker: show now, and again whenever its settings change.
         if !demo || CommandLine.arguments.contains("--sticker") {
             settings.onStickerChanged = { DesktopSticker.apply(settings: settings, model: model) }
@@ -106,7 +108,6 @@ struct ToDoApp: App {
                 .environment(model)
                 .environment(settings)
                 .environment(sync)
-                .preferredColorScheme(.light)
                 .modelContainer(container)
                 .task { await launchSetup() }
                 .onOpenURL { url in
@@ -143,6 +144,11 @@ struct ToDoApp: App {
     private func launchSetup() async {
         #if DEBUG
         WindowShot.scheduleIfAsked()
+        // `--dark` (with --demo): night look for this run only; the saved choice is untouched.
+        if CommandLine.arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
+        if CommandLine.arguments.contains("--open-appearance") {
+            SettingsPanel.toggle(settings: settings, sync: sync, startPage: .appearance)
+        }
         #endif
         DockBadge.update(count: model.store.remainingToday())
         guard model.onTaskSaved != nil else { return }  // demo mode

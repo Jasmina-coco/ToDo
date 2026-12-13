@@ -84,7 +84,7 @@ struct AccountPage: View {
             Button { confirmSignOut = true } label: {
                 Text(L("Chiqish")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.pink)
                     .frame(maxWidth: .infinity).frame(height: 44)
-                    .background(RoundedRectangle(cornerRadius: 14).fill(.white))
+                    .background(RoundedRectangle(cornerRadius: 14).fill(Theme.surface))
             }
             .buttonStyle(.press)
             .confirmationDialog(L("Hisobdan chiqilsinmi?"), isPresented: $confirmSignOut) {
@@ -110,7 +110,7 @@ struct AccountPage: View {
                         .foregroundStyle(Theme.pink)
                 } else if let at = sync.lastSync {
                     Label(L("Sinxronlandi") + " · " + Self.relative(at), systemImage: "checkmark.icloud.fill")
-                        .foregroundStyle(Color(hex: 0x16A34A))
+                        .foregroundStyle(Theme.okText)
                 } else {
                     Label(L("Hali sinxronlanmagan"), systemImage: "icloud")
                 }
@@ -137,7 +137,7 @@ struct AccountPage: View {
         VStack(alignment: .leading, spacing: 12) { content() }
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 16).fill(.white))
+            .background(RoundedRectangle(cornerRadius: 16).fill(Theme.surface))
     }
 
     private func field(_ prompt: String, text: Binding<String>, field: Field) -> some View {
@@ -145,7 +145,7 @@ struct AccountPage: View {
             .textFieldStyle(.plain)
             .font(.system(size: 15))
             .padding(.horizontal, 14).frame(height: 44)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color(hex: 0xF3F1EE)))
+            .background(RoundedRectangle(cornerRadius: 12).fill(Theme.surfaceSoft))
             .overlay(RoundedRectangle(cornerRadius: 12)
                 .strokeBorder(focus == field ? Theme.primary.opacity(0.6) : .clear, lineWidth: 1.5))
             .focused($focus, equals: field)

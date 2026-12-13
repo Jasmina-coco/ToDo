@@ -37,7 +37,7 @@ struct UchqunView: View {
         let jump = jumpOffset(now: now)
 
         ZStack {
-            Ellipse().fill(Color(hex: 0xE3DAFB))
+            Ellipse().fill(Theme.gaugeTrack)
                 .frame(width: 26 - jump * 0.6, height: 5.2)
                 .position(x: 28, y: 52)
 

@@ -38,7 +38,7 @@ struct WelcomeView: View {
             }
             .padding(28)
             .frame(width: 440)
-            .background(RoundedRectangle(cornerRadius: 26).fill(Color(hex: 0xF7F5F2)))
+            .background(RoundedRectangle(cornerRadius: 26).fill(Theme.surfaceSoft))
             .shadow(color: .black.opacity(0.12), radius: 30, y: 12)
         }
     }

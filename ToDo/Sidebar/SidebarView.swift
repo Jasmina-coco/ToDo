@@ -31,7 +31,7 @@ struct SidebarView: View {
                         .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(Theme.muted)
                         .frame(width: 30, height: 30)
-                        .background(Circle().fill(.white))
+                        .background(Circle().fill(Theme.surface))
                         .overlay(Circle().strokeBorder(Theme.line))
                 }
                 .buttonStyle(.press)

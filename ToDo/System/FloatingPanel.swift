@@ -71,7 +71,6 @@ enum TaskPanel {
             TaskSheet(target: target, baseDay: baseDay) { close() }
             .environment(model)
             .environment(settings)
-            .preferredColorScheme(.light)
             .frame(width: size.width, height: size.height)
         }
         panel = p
@@ -101,15 +100,14 @@ enum TaskPanel {
 enum SettingsPanel {
     private static var panel: FloatingPanel?
 
-    static func toggle(settings: AppSettings, sync: SyncCoordinator) {
+    static func toggle(settings: AppSettings, sync: SyncCoordinator, startPage: SettingsView.Page? = nil) {
         if panel != nil { close(); return }
         TaskPanel.close()
         let size = CGSize(width: 460, height: 640)
         let p = FloatingPanel(size: size) {
-            SettingsView(onClose: { close() })
+            SettingsView(startPage: startPage, onClose: { close() })
                 .environment(settings)
                 .environment(sync)
-                .preferredColorScheme(.light)
                 .frame(width: size.width, height: size.height)
         }
         panel = p

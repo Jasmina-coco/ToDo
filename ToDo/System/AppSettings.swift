@@ -70,6 +70,19 @@ final class AppSettings {
         didSet { defaults.set(defaultReminder.rawValue, forKey: "defaultReminder") }
     }
 
+    /// Day / night look (Settings › Ko'rinish). Applied to every ToDo window except the sticker.
+    var appearance: AppearanceMode {
+        didSet { defaults.set(appearance.rawValue, forKey: "appearance"); applyAppearance() }
+    }
+
+    func applyAppearance() {
+        switch appearance {
+        case .light: NSApp?.appearance = NSAppearance(named: .aqua)
+        case .dark: NSApp?.appearance = NSAppearance(named: .darkAqua)
+        case .system: NSApp?.appearance = nil
+        }
+    }
+
     /// Desktop sticker with today's tasks.
     var stickerOn: Bool {
         didSet { defaults.set(stickerOn, forKey: "stickerOn"); onStickerChanged?() }
@@ -90,6 +103,7 @@ final class AppSettings {
         stickerOnTop = defaults.bool(forKey: "stickerOnTop")
         stickerColor = StickerColor(rawValue: defaults.string(forKey: "stickerColor") ?? "") ?? .violet
         lang = Lang(rawValue: defaults.string(forKey: "lang") ?? "") ?? .uz
+        appearance = AppearanceMode(saved: defaults.string(forKey: "appearance"))
         sound = ReminderSound(rawValue: defaults.string(forKey: "sound") ?? "") ?? .bell
         defaultReminder = ReminderOption(rawValue: defaults.string(forKey: "defaultReminder") ?? "") ?? .atTime
         Lang.current = lang

@@ -108,7 +108,7 @@ struct TimeStepper: View {
         Button(action: action) {
             Image(systemName: icon).font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.primary)
                 .frame(width: 26, height: 26)
-                .background(Circle().fill(.white))
+                .background(Circle().fill(Theme.surface))
                 .overlay(Circle().strokeBorder(Theme.primary.opacity(0.25)))
         }
         .buttonStyle(.press)

@@ -21,7 +21,7 @@ struct SettingsView: View {
         self.onClose = onClose
     }
 
-    enum Page: Hashable { case account, language, reminders, sticker, keys, privacy }
+    enum Page: Hashable { case account, language, appearance, reminders, sticker, keys, privacy }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -38,14 +38,13 @@ struct SettingsView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(hex: 0xF3F1EE))
+            .background(Theme.surfaceSoft)
         }
         .frame(width: 460)
-        .background(RoundedRectangle(cornerRadius: 22).fill(.white))
+        .background(RoundedRectangle(cornerRadius: 22).fill(Theme.surface))
         .clipShape(RoundedRectangle(cornerRadius: 22))
         .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(Color.black.opacity(0.06)))
         .foregroundStyle(Theme.ink)
-        .environment(\.colorScheme, .light)
         .animation(.spring(duration: 0.32, bounce: 0.12), value: page)
         .onExitCommand { if page != nil { page = nil } else { onClose() } }
         .task { await refresh() }
@@ -62,7 +61,7 @@ struct SettingsView: View {
                 circleButton("chevron.left", help: L("Orqaga")) { page = nil }
             } else {
                 Image(systemName: "gearshape.fill").font(.system(size: 17)).foregroundStyle(Theme.primary)
-                    .frame(width: 34, height: 34).background(Circle().fill(.white))
+                    .frame(width: 34, height: 34).background(Circle().fill(Theme.surface))
             }
             Text(page.map(title) ?? L("Sozlamalar"))
                 .font(.system(size: 19, weight: .bold)).foregroundStyle(.white)
@@ -96,6 +95,9 @@ struct SettingsView: View {
             }
             group(L("Umumiy")) {
                 row("globe", tint: 0x3B82F6, L("Til"), value: settings.lang.nativeName) { page = .language }
+                divider
+                row(appearanceSymbol(settings.appearance), tint: 0x6366F1, L("Ko'rinish"),
+                    value: settings.appearance.title()) { page = .appearance }
                 divider
                 row("bell.badge.fill", tint: 0x22C55E, L("Eslatmalar va ovoz"), value: settings.sound.title) { page = .reminders }
                 divider
@@ -138,7 +140,7 @@ struct SettingsView: View {
                 Text(L("Mac sozlamalarida o'zgartirish"))
                     .font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.pink)
                     .frame(maxWidth: .infinity).frame(height: 38)
-                    .background(Capsule().fill(.white))
+                    .background(Capsule().fill(Theme.surface))
             }
             .buttonStyle(.press)
         }
@@ -154,6 +156,7 @@ struct SettingsView: View {
         switch p {
         case .account: return L("Hisob")
         case .language: return L("Til")
+        case .appearance: return L("Ko'rinish")
         case .reminders: return L("Eslatmalar va ovoz")
         case .sticker: return L("Ish stoli stikeri")
         case .keys: return L("Klaviatura tugmalari")
@@ -166,6 +169,7 @@ struct SettingsView: View {
         switch p {
         case .account: AccountPage()
         case .language: languagePage
+        case .appearance: appearancePage
         case .reminders: remindersPage
         case .sticker: stickerPage
         case .keys: keysPage
@@ -179,6 +183,35 @@ struct SettingsView: View {
                 if i > 0 { divider }
                 pickRow(flag(lang) + "  " + lang.nativeName, on: settings.lang == lang) { settings.lang = lang }
             }
+        }
+    }
+
+    private var appearancePage: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            group(L("Ilova ko'rinishi")) {
+                ForEach(Array(AppearanceMode.allCases.enumerated()), id: \.element) { i, mode in
+                    if i > 0 { divider }
+                    HStack(spacing: 0) {
+                        Image(systemName: appearanceSymbol(mode))
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(mode == .dark ? Theme.primary : mode == .light ? Theme.allDone : Theme.muted)
+                            .frame(width: 30).padding(.leading, 14)
+                        pickRow(mode.title(), on: settings.appearance == mode) {
+                            withAnimation(.easeInOut(duration: 0.25)) { settings.appearance = mode }
+                        }
+                    }
+                }
+            }
+            Text(L("Avtomatik: Mac sozlamasiga qarab kun yoki tun bo'ladi."))
+                .font(.system(size: 12)).foregroundStyle(Theme.muted).padding(.horizontal, 6)
+        }
+    }
+
+    private func appearanceSymbol(_ mode: AppearanceMode) -> String {
+        switch mode {
+        case .light: return "sun.max.fill"
+        case .dark: return "moon.stars.fill"
+        case .system: return "circle.lefthalf.filled"
         }
     }
 
@@ -213,7 +246,7 @@ struct SettingsView: View {
                     Text(L("Doimiy — yopmaguningizcha ekranda turadi")).font(.system(size: 14))
                     Spacer()
                     Text(styleText).font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(style == .alert ? Color(hex: 0x15803D) : Theme.importantText)
+                        .foregroundStyle(style == .alert ? Theme.okText : Theme.importantText)
                 }
                 .padding(.horizontal, 16).frame(minHeight: 50)
                 divider
@@ -342,7 +375,7 @@ struct SettingsView: View {
                     Spacer()
                     Text(allowed ? L("Ruxsat berilgan ✓") : L("O'chiq"))
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(allowed ? Color(hex: 0x15803D) : Theme.importantText)
+                        .foregroundStyle(allowed ? Theme.okText : Theme.importantText)
                 }
                 .padding(.horizontal, 16).frame(minHeight: 50)
                 divider
@@ -396,7 +429,7 @@ struct SettingsView: View {
             Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink.opacity(0.8))
                 .padding(.leading, 6)
             VStack(spacing: 0) { content() }
-                .background(RoundedRectangle(cornerRadius: 16).fill(.white))
+                .background(RoundedRectangle(cornerRadius: 16).fill(Theme.surface))
                 .clipShape(RoundedRectangle(cornerRadius: 16))
         }
     }

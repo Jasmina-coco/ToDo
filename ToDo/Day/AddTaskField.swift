@@ -25,7 +25,7 @@ struct AddTaskField: View {
             .buttonStyle(.press)
             .onHover { plusHover = $0 }
             .help(L("Yangi vazifa"))
-            TextField("", text: $text, prompt: Text(L("Bu kunga vazifa yozing…")).foregroundStyle(Color(hex: 0xA9A398)))
+            TextField("", text: $text, prompt: Text(L("Bu kunga vazifa yozing…")).foregroundStyle(Theme.placeholder))
                 .textFieldStyle(.plain)
                 .font(.system(size: 15))
                 .foregroundStyle(Theme.ink)
@@ -40,7 +40,7 @@ struct AddTaskField: View {
         }
         .padding(.leading, 10).padding(.trailing, 14)
         .frame(height: 50)
-        .background(RoundedRectangle(cornerRadius: 12).fill(.white))
+        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.surface))
         .overlay(RoundedRectangle(cornerRadius: 12)
             .strokeBorder(focused || hovering ? Theme.primary : Theme.primary.opacity(0.55), lineWidth: focused ? 2 : 1.5))
         .shadow(color: Theme.primary.opacity(focused ? 0.22 : (hovering ? 0.12 : 0)), radius: focused ? 10 : 6, y: 3)

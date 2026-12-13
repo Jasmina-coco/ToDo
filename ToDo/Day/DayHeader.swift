@@ -12,7 +12,7 @@ struct DayHeader: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(subtitle(for: day))
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Color(hex: 0x7C3AED))
+                    .foregroundStyle(Theme.accentText)
                 Text(CalendarGrid.dayTitle(day))
                     .font(.system(size: 32, weight: .bold))
                     .foregroundStyle(Theme.ink)
@@ -25,7 +25,7 @@ struct DayHeader: View {
                     .foregroundStyle(Theme.primaryDark)
                     .padding(.horizontal, 12).padding(.vertical, 7)
                     .background(UnevenRoundedRectangle(topLeadingRadius: 12, bottomLeadingRadius: 12,
-                                                       bottomTrailingRadius: 4, topTrailingRadius: 12).fill(.white))
+                                                       bottomTrailingRadius: 4, topTrailingRadius: 12).fill(Theme.surface))
                     .overlay(UnevenRoundedRectangle(topLeadingRadius: 12, bottomLeadingRadius: 12,
                                                     bottomTrailingRadius: 4, topTrailingRadius: 12)
                         .strokeBorder(Theme.gaugeTrack))

@@ -43,7 +43,7 @@ struct CalendarCard: View {
             }
         }
         .padding(EdgeInsets(top: 16, leading: 14, bottom: 14, trailing: 14))
-        .background(RoundedRectangle(cornerRadius: 18).fill(.white)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.surface)
             .shadow(color: Color(hex: 0x4C2A80).opacity(0.06), radius: 7, y: 4))
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line))
         .hoverCard(radius: 18)
@@ -96,7 +96,7 @@ struct DayCellView: View {
 
     private var textColor: Color {
         if isSelected { return .white }
-        if !cell.inMonth { return cell.isWeekend ? Color(hex: 0xE9B8CF) : Color(hex: 0xBDB7AD) }
+        if !cell.inMonth { return cell.isWeekend ? Theme.outOfMonthWeekend : Theme.outOfMonth }
         return cell.isWeekend ? Theme.weekendText : Theme.ink
     }
 

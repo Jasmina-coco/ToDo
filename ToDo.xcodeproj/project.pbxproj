@@ -201,7 +201,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = uz.jasmina.ToDo;
 				PRODUCT_NAME = ToDo;
 				PRODUCT_MODULE_NAME = ToDo;
@@ -233,7 +233,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = uz.jasmina.ToDo;
 				PRODUCT_NAME = ToDo;
 				PRODUCT_MODULE_NAME = ToDo;

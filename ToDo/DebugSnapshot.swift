@@ -94,7 +94,7 @@ enum WindowShot {
         let path = a[i + 1]
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(2.5))
-            let wins = NSApp.windows.filter { $0.frame.width >= 1000 }
+            let wins = a.contains("--open-appearance") ? NSApp.windows.filter { Int($0.frame.width) == 460 } : NSApp.windows.filter { $0.frame.width >= 1000 }
             if let w = wins.first, !w.isVisible { w.orderFrontRegardless(); try? await Task.sleep(for: .seconds(1)) }
             guard let w = wins.first, let frameView = w.contentView?.superview else {
                 try? "no window: \(NSApp.windows.map { "\($0.title) \($0.frame)" })".write(toFile: path + ".err", atomically: true, encoding: .utf8)

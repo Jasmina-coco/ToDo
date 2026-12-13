@@ -56,7 +56,7 @@ struct TaskRow: View {
             } label: {
                 ZStack {
                     Circle().fill(task.color.fill).opacity(hovering && !done ? 1 : 0)
-                    Circle().strokeBorder(hovering ? task.color.strong : Color(hex: 0xC9C3B8), lineWidth: 1.75)
+                    Circle().strokeBorder(hovering ? task.color.strong : Theme.checkRing, lineWidth: 1.75)
                         .opacity(done ? 0 : 1)
                     Circle().fill(Theme.primary).scaleEffect(done ? 1 : 0.2).opacity(done ? 1 : 0)
                     Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
@@ -89,8 +89,8 @@ struct TaskRow: View {
             } else {
                 Text(task.title)
                     .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(done ? Color(hex: 0xB3ADA3) : Theme.ink)
-                    .strikethrough(done, color: Color(hex: 0xB3ADA3))
+                    .foregroundStyle(done ? Theme.doneText : Theme.ink)
+                    .strikethrough(done, color: Theme.doneText)
                     .onTapGesture(count: 2) { startEditing() }
             }
 
@@ -128,7 +128,7 @@ struct TaskRow: View {
         }
         .padding(.horizontal, 18)
         .frame(height: 54)
-        .background(hovering ? task.color.fill.opacity(0.55) : .white)
+        .background(hovering ? task.color.fill.opacity(0.55) : Theme.surface)
         // A coloured edge slides in on the left while the pointer is over the row.
         .overlay(alignment: .leading) {
             Capsule().fill(task.color.strong)
